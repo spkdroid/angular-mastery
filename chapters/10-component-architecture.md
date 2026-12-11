@@ -1,5 +1,9 @@
 # Chapter 10 — Advanced component architecture
 
+![Composition boundaries: caller owns projected bindings while panel owns its view and layout](../assets/infographics/10-composition.svg)
+
+> **Your unlock:** Compose without reaching into private views. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** learn projection, view/content queries, host APIs, encapsulation and composition. **Time:** 60–90 minutes.
 
 ## 1. Create a reusable layout component
@@ -96,3 +100,76 @@ Try `encapsulation: ViewEncapsulation.ShadowDom` on the key component (import th
 **Commit:** `refactor(calculator): chapter 10 component projection and queries`
 
 **References:** [content projection](https://angular.dev/guide/components/content-projection), [queries](https://angular.dev/guide/components/queries), [styling](https://angular.dev/guide/components/styling), [lifecycle](https://angular.dev/guide/components/lifecycle), [directive composition](https://angular.dev/guide/directives/directive-composition-api).
+
+## Senior workshop — Composition has several kinds of boundary
+
+The panel owns layout. The caller owns the projected button's bindings. The key owns its view. Keeping declaration ownership separate from visual placement explains projection, queries, styling and provider visibility.
+
+### Choose the smallest composition tool
+
+| Need | Tool | Important boundary |
+|---|---|---|
+| Arrange caller-supplied content | `ng-content` | Caller owns bindings |
+| Instantiate content conditionally | `TemplateRef` / template outlet | Explicit embedded-view creation |
+| Find an element in your view | `viewChild` | Does not enter child component views |
+| Find caller-supplied content | `contentChild` | Projected targets, not panel internals |
+| Create a component at runtime | `NgComponentOutlet` / view container | Inputs, DI and destruction remain explicit |
+| Share host behavior | `hostDirectives` | Statically composed public API |
+
+### Projection is not lazy construction
+
+Wrapping a projection placeholder in an `@if` is not a reliable way to lazily create the supplied content. If creation must be conditional, request a template fragment and instantiate it deliberately. This matters when hidden content opens subscriptions or performs expensive initialization.
+
+An optional reusable template host can be written as:
+
+```ts
+import { Component, TemplateRef, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+
+@Component({
+  selector: 'app-optional-body',
+  imports: [NgTemplateOutlet],
+  template: `@if (open()) { <ng-container [ngTemplateOutlet]="body()" /> }`,
+})
+export class OptionalBody {
+  readonly open = input(false);
+  readonly body = input.required<TemplateRef<unknown>>();
+}
+```
+
+The caller supplies a template reference from `<ng-template #details>…</ng-template>` via `[body]="details"`. Content creation now follows the conditional outlet. This is a focused example, not a required rewrite of the calculator panel.
+
+### Styling and events need explicit contracts too
+
+Emulated encapsulation rewrites selectors; global styles can still affect matching elements. CSS custom properties inherit and make useful theme hooks. Shadow DOM introduces a real browser boundary with event retargeting and different styling behavior; it is still not a security sandbox. Expose supported customization through variables, host states or explicit inputs rather than deep selectors into implementation details.
+
+**Debugging mission:** `viewChild('clearButton')` in the panel returns nothing for a button supplied by its caller. Ask where the button was declared. Use the appropriate content query/marker contract rather than reaching through DOM selectors. When the target is optional or conditional, handle an absent query result; a required query expresses an invariant and will fail if violated.
+
+> **Tiny Angular delight:** `<ng-container>` can host Angular template behavior without adding a wrapper element to the rendered DOM. That is useful when an extra node would disturb grid or flex layout. [Template fragments](https://angular.dev/guide/templates/ng-template).
+
+### Interview rehearsal
+
+<details>
+<summary>1. Why is querying through a child's internal CSS selector fragile?</summary>
+
+It couples the parent to private markup, fails across encapsulation choices, and bypasses a typed contract. Ask for a public command, output, or a well-defined query target instead.
+
+</details>
+
+<details>
+<summary>2. What differs between providers and viewProviders for projected content?</summary>
+
+Both can supply view descendants, but viewProviders intentionally excludes projected content from that view-only visibility. Choose based on the intended consumer boundary and verify with a small fixture; do not model the injector tree as DOM ancestry alone.
+
+</details>
+
+<details>
+<summary>3. Is inheritance a good way to share all panel behavior?</summary>
+
+Usually prefer composition for layout and host behaviors. A base class can be reasonable for a narrow stable class-level concern, but it can also hide lifecycle coupling and inherited dependencies. Explain the actual reuse need rather than applying a blanket ban.
+
+</details>
+
+**Boss challenge:** build the same panel with two unrelated bodies. If either body requires changes to panel internals, revisit the composition API.
+
+**See the responsive composition:** the [real mobile capture](../assets/screenshots/calculator-mobile.png) stacks the companion's calculator, custom state inspector and history. Its shell is separate from this chapter's projection lab. Try the same narrow viewport on your own panel without changing its data contracts.

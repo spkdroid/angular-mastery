@@ -1,5 +1,9 @@
 # Chapter 03 — Strongly typed state and a safe calculation engine
 
+![State machine: editing evaluates to a result or error, with explicit fresh-entry, chaining and recovery actions](../assets/infographics/03-state-machine.svg)
+
+> **Your unlock:** Defend every state transition. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** remove `eval`, isolate domain logic and model transitions explicitly. **Time:** 90–120 minutes.
 
 ## 1. Separate domain from framework
@@ -92,7 +96,7 @@ export function formatResult(value: number): string {
 }
 ```
 
-The sticky regex must match at the current offset; unlike collecting regex matches indiscriminately, it does not skip invalid characters. The parser consumes atoms, then multiplicative terms, then additive expressions. Each binary level is left-associative. For `2+3*4`, `term()` consumes `3*4` before addition, producing 14. The parser checks that no tokens remain. No dynamic JavaScript execution is used. With the length guard, scanning and evaluation use O(n) time and O(n) token storage (bounded here). Adding parentheses later needs a nested-expression rule and a depth limit.
+The sticky regex must match at the current offset; unlike collecting regex matches indiscriminately, it does not skip invalid characters. The parser consumes atoms, then multiplicative terms, then additive expressions. Each binary level is left-associative. For `2+3*4`, `term()` consumes `3*4` before addition, producing 14. The parser checks that no tokens remain. No dynamic JavaScript execution is used. Token storage and parser traversal are O(n), but repeated suffix slicing/trimming in this simple tokenizer can produce O(n²) character work; the 256-character limit bounds it. A cursor scanner would be appropriate if this limit were removed. Adding parentheses later needs a nested-expression rule and a depth limit.
 
 ## 3. Model the state machine
 
@@ -225,3 +229,79 @@ Implement a small transition table on paper. Add a sign-change action as an opti
 6. Why are floating-point results approximate? JavaScript numbers use binary floating-point; exact decimal arithmetic needs a different representation/library.
 
 **Commit:** `feat(calculator): chapter 3 typed state and safe parser`
+
+## Senior workshop — Make invalid states difficult to express
+
+![Real Angular teaching demo reporting division by zero while preserving successful history](../assets/screenshots/calculator-error.png)
+
+*A designed error state in the runnable companion: failure changes the display contract, while successful history remains intact.*
+
+The engine, reducer and Angular component answer different questions: “What does this expression mean?”, “What state follows this action?”, and “How does the user see and change that state?” Keeping those questions separate makes an interview design easier to defend and a production bug easier to locate.
+
+### Read the state machine as a contract
+
+| Current state | Action | Next state | Invariant |
+|---|---|---|---|
+| Editing `2+3` | Equals | Result `5` | Evaluate once |
+| Result `5` | Digit `7` | Editing `7` | New number starts fresh |
+| Result `5` | Operator `*` | Editing `5*` | Chain from displayed result |
+| Error `1/0` | Operator `+` | Same error | Do not accidentally continue |
+| Error `1/0` | Digit `8` | Editing `8` | Explicit recovery |
+| Any | Clear | Editing `0` | Universal reset |
+
+A union is stronger than `isError`, `isResult` and `isEditing` booleans because those booleans permit contradictory combinations. It is still only as strong as its payloads: an arbitrary string can contain an invalid expression. Runtime boundaries and transition tests remain necessary.
+
+For a new union designed for exhaustive handling, use an explicit `never` assertion:
+
+```ts
+function assertNever(value: never): never {
+  throw new Error(`Unhandled variant: ${JSON.stringify(value)}`);
+}
+
+type Phase = { kind: 'editing' } | { kind: 'result' } | { kind: 'error' };
+function label(phase: Phase): string {
+  switch (phase.kind) {
+    case 'editing': return 'Keep going';
+    case 'result': return 'Calculated';
+    case 'error': return 'Try again';
+    default: return assertNever(phase);
+  }
+}
+```
+
+Add `{ kind: 'loading' }` to this experimental union and watch compilation reveal the missing branch. This is especially useful for request states later. It does not turn arbitrary runtime JSON into a trusted union.
+
+### Parser design discussion
+
+The grammar has an ordering: atom → multiplication/division/remainder → addition/subtraction. A chain such as `10-3-2` groups left, yielding 5. Unary signs are consumed inside atoms. Parentheses would introduce nested expressions; exponentiation would need a deliberate precedence and associativity policy. Never bolt either on with a global string replacement.
+
+The input limit bounds work, but the supplied tokenizer repeatedly slices and trims the remaining suffix. Its conservative worst-case character-processing cost can therefore be quadratic in input length; the fixed 256-character cap makes the practical workload tiny. A cursor scanner that examines each character a bounded number of times is preferable if the cap is removed. Token storage and the parser's traversal are linear in token count. This distinction is a good example of checking a complexity claim against implementation details.
+
+**Debugging mission:** `0.1+0.2` displays `0.3`; does this prove exact arithmetic? No. Formatting rounds the display and subsequent chaining uses that formatted result. For a money workflow, clarify scale, rounding mode, currency rules and whether scaled integers or a decimal implementation is required. For integers, also consider the safe-integer limit even when values are finite.
+
+> **Tiny JavaScript delight:** `%` is remainder, so `-8 % 3` is `-2`. It is not automatically mathematical modulo or a calculator percentage key. The UI symbol cannot define the domain semantics for you. [MDN remainder reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder).
+
+### Interview rehearsal
+
+<details>
+<summary>1. Why keep the length guard in the reducer if buttons are disabled?</summary>
+
+The reducer is shared by keyboard actions, tests and future interfaces. UI affordances improve feedback but cannot enforce a domain invariant for every caller. Enforce the rule at the transition boundary too.
+
+</details>
+
+<details>
+<summary>2. Why return a result union instead of throwing for invalid expressions?</summary>
+
+Invalid user input is expected. An explicit success/error result makes recovery part of the caller's contract. Unexpected infrastructure failures may still use exceptions; choose based on the boundary and expected failure modes.
+
+</details>
+
+<details>
+<summary>3. Would you move the parser into an injectable service?</summary>
+
+Only if it acquired a real dependency or policy requiring substitution. Pure functions already compose and test well. Wrapping an algorithm in DI without a need adds indirection without improving its guarantees.
+
+</details>
+
+**Victory checkpoint:** defend each state transition, explain precision policy, and propose three adversarial parser inputs before looking at the tests.

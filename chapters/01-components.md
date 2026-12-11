@@ -1,5 +1,9 @@
 # Chapter 01 — Components and application fundamentals
 
+![Runtime path: browser loads scripts, main bootstraps providers, root instance renders a view tree](../assets/infographics/01-bootstrap.svg)
+
+> **Your unlock:** Explain the runtime behind one click. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** understand how Angular starts, creates component instances and connects state to the DOM. **Time:** 45–60 minutes.
 
 ## 1. Set up the workspace
@@ -9,13 +13,15 @@ Inside your `angular-mastery` repository, create the app if you do not already h
 ```bash
 node --version
 npm --version
-npx @angular/cli new calculator-app --directory 01-calculator --standalone --strict --style=scss --routing=false --ssr=false --skip-git --defaults
+npx @angular/cli@21 new calculator-app --directory 01-calculator --standalone --strict --style=scss --routing=false --ssr=false --skip-git --defaults
 cd 01-calculator
 npx ng version
 npm start
 ```
 
 Visit `http://localhost:4200`. If your Angular CLI has generated different filenames, use those throughout. Keep the generated `app.config.ts` and `main.ts`.
+
+**Version lens:** the chapter path targets Angular 21 with strict templates; the included screenshot demo pins Angular 21.2.27. Do not use an unpinned latest CLI and assume all generated defaults will match. Check [Node.js/TypeScript compatibility](https://angular.dev/reference/versions) before installation. This course explicitly declares OnPush where used instead of depending on a version's default strategy.
 
 ```text
 src/
@@ -191,3 +197,57 @@ button {
 **Commit:** `feat(calculator): chapter 1 component fundamentals`
 
 **References:** [Components](https://angular.dev/guide/components), [host elements](https://angular.dev/guide/components/host-elements), [binding](https://angular.dev/guide/templates/binding), [signals](https://angular.dev/guide/signals).
+
+## Senior workshop — What actually runs in the browser?
+
+The calculator is small enough to trace end to end. That is an advantage: every architectural claim can be tied to one click and one visible result.
+
+### Compilation is a separate story from rendering
+
+TypeScript checks and emits JavaScript; Angular also analyzes decorators and templates. Ahead-of-time compilation translates template bindings into executable rendering instructions before the user loads the app. Template type checking can catch a misspelled field or an incompatible input payload during the build. It does not validate JSON received at runtime. Just-in-time compilation performs Angular compilation at runtime and needs the compiler there. Do not describe AOT as “pre-rendering HTML”; server rendering is a separate decision.
+
+At runtime, the component class instance, its host node, its logical view and the DOM are related but different things. A class field survives between view checks. `@if` can destroy a child instance and later create a new one, resetting its local state. Hiding it with CSS keeps its instance and resources alive. This distinction explains both lost input and memory leaks.
+
+| Interview phrase | Precise explanation | Calculator evidence |
+|---|---|---|
+| Standalone | Local template dependency scope without an NgModule declaration | Root imports `Calculator` |
+| Tree shaking | Build tools can remove eligible unreachable code | Unused exports may disappear; measure the bundle |
+| AOT | Angular compiles templates before runtime | Strict template errors fail the build |
+| Host | Element matching the selector | `<app-calculator>` remains in the DOM |
+| Component instance | Object Angular creates and owns | `display` belongs to that instance |
+| Template scope | Declarables available to a template | A TS import alone is insufficient |
+
+### Debugging mission: “The import is right, but Angular cannot find my component”
+
+Start at the template that uses the selector. Check that its component metadata imports the child, that the selector matches, and that the imported symbol is the intended class. Then inspect the compiler error rather than adding `CUSTOM_ELEMENTS_SCHEMA` to silence it. Schemas are appropriate for real custom-element integration; using one to hide a missing Angular import weakens diagnostics.
+
+**Try it:** remove `Calculator` from the root's metadata `imports` while retaining its TypeScript import. Predict the build failure, run the build, restore the dependency, and explain the two kinds of import aloud.
+
+> **Tiny Angular delight:** standalone describes dependency declaration, not isolation from the rest of the application. A standalone component still participates in DI, routing, the view tree and shared providers. [Official standalone guide](https://angular.dev/guide/components/importing).
+
+### Interview rehearsal
+
+<details>
+<summary>1. Walk through a cold start without saying “Angular does magic.”</summary>
+
+The browser reads the document, loads the emitted scripts, and executes `main.ts`. `bootstrapApplication` creates the application environment and root component using configured providers. Compiled template instructions create the initial view. Later notifications schedule synchronization of relevant views. Network loading, compilation and rendering are separate phases; lazy chunks may load afterward.
+
+</details>
+
+<details>
+<summary>2. What do standalone components change about an existing NgModule application?</summary>
+
+They move template dependencies closer to consumers and allow incremental interoperability. They do not automatically rewrite provider scope or eliminate all NgModules. A migration must check template imports, bootstrap configuration, providers and lazy boundaries independently.
+
+</details>
+
+<details>
+<summary>3. A build passes TypeScript but fails Angular template checking. Why?</summary>
+
+A TypeScript class may be valid while its template accesses a nonexistent property or supplies an incompatible input. Angular's template checker models those bindings. Keep strict TypeScript and `strictTemplates` enabled; a cast or schema that hides the error does not repair the contract.
+
+</details>
+
+**Victory checkpoint:** explain AOT versus SSR, recreate the missing-import failure, and point to the host and the component instance in your tools. You have moved from assembling tags to understanding a runtime boundary.
+
+**Further reading:** [AOT compilation](https://angular.dev/tools/cli/aot-compiler), [template checking](https://angular.dev/tools/cli/template-typecheck), [NgModules](https://angular.dev/guide/ngmodules/overview).

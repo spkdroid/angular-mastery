@@ -1,5 +1,9 @@
 # Chapter 07 — Calculation history, immutable collections and pipes
 
+![Record identity: rows keep their IDs when a new calculation is prepended](../assets/infographics/07-identity.svg)
+
+> **Your unlock:** Preserve record identity through change. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** record completed calculations and render a typed list with filtering, formatting and stable identity. **Time:** 60–75 minutes.
 
 ## 1. Define the history contract
@@ -148,3 +152,56 @@ Add inside the calculator section (after debug):
 **Commit:** `feat(calculator): chapter 7 history and pure pipes`
 
 **References:** [pipes](https://angular.dev/guide/templates/pipes), [control flow](https://angular.dev/guide/templates/control-flow), [signals](https://angular.dev/guide/signals).
+
+## Senior workshop — Identity is data, position is presentation
+
+History looks like a list of strings, but it is really a collection of records with identity. Once a row can be filtered, reordered, focused or recalled, identity becomes observable behavior. A stable key lets Angular associate an existing view with the same record after the collection changes.
+
+### Separate three kinds of caching
+
+| Mechanism | Reuse boundary | Does not guarantee |
+|---|---|---|
+| Computed signal | Tracked reactive dependencies | An expensive filter becomes cheap when dependencies change |
+| Pure pipe | That pipe binding's input arguments | Global memoization of every argument ever seen |
+| Stable `track` key | View identity for a record | No checks, no binding work or no DOM writes |
+
+Stable tracking and immutable collection updates solve different problems. A new array reference notifies consumers; stable row IDs retain record identity across that new array. Keeping IDs but mutating a nested record in place can still leave another pure consumer stale.
+
+### Debugging mission: the wrong row keeps its focus
+
+Render a list with a focusable control, focus a middle row, then insert a new record at the start. Compare `track $index` and `track entry.id`. Track the focused DOM node and the record it represents. Index tracking preserves positions, which can associate local state with another item. Duplicate IDs are also invalid identity: validate or reject them at the boundary.
+
+Do not “fix” a collision with a random tracking expression on every render. That forces recreation and loses useful state. The sequential IDs here work within one local history stream. Multi-device merging would need an identity strategy with a wider uniqueness scope and a conflict policy.
+
+### Design the cost envelope
+
+A local filter over at most 100 records is a sensible bounded design. The full operation still scans records when the query changes. At 100,000 records, measure memory, filtering and rendering separately; virtualization reduces rendered rows but does not make an entire client-side search free. Server filtering or pagination may be necessary.
+
+The history timestamp stores an instant as milliseconds. Formatting adds a locale and time zone. If you require a consistent report, specify those choices and test them; a test snapshot that silently depends on the machine's time zone is fragile. Sorting should use the numeric timestamp, not a localized display string.
+
+> **Tiny Angular delight:** the same history expression can stay canonical as `8/2` while its view displays `8÷2`. A pure formatting pipe keeps a friendly visual language separate from the parser's input language.
+
+### Interview rehearsal
+
+<details>
+<summary>1. Is an impure pipe always wrong?</summary>
+
+No. Some behavior intentionally needs checks beyond reference changes. But its execution frequency and cost must be understood. Prefer explicit reactive state for a costly filter rather than hiding collection mutation behind an impure pipe.
+
+</details>
+
+<details>
+<summary>2. Why not return the original mutable array from the store?</summary>
+
+Consumers could mutate it without the store's command boundary or a reactive notification. Readonly types communicate intent at compile time, and immutable updates preserve predictable change propagation. They do not constitute runtime deep freezing.
+
+</details>
+
+<details>
+<summary>3. Does a pure pipe only run once?</summary>
+
+No. It runs when its binding's input arguments change. Its reuse is local to the binding and current inputs, not a permanent cache of all historical values. A new object reference can cause it to run even if deeply equal data is supplied.
+
+</details>
+
+**Boss challenge:** test insertion, deletion and reordering while a history row is focused. Write down both the retained node identity and the displayed record; verifying only the row count misses the bug.

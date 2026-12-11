@@ -1,5 +1,9 @@
 # Chapter 12 — Testing, SOLID principles and final refactoring
 
+![Test strategy: many pure tests, collaboration tests and selected real-browser flows](../assets/infographics/12-testing.svg)
+
+> **Your unlock:** Test believable failures at useful boundaries. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** build a regression suite for the domain, Angular services, component contracts and complete user flows. **Time:** 90–120 minutes.
 
 ## 1. Testing strategy
@@ -252,4 +256,65 @@ Move to Task Management. Reuse the lessons on standalone component contracts, DI
 
 ## Verification of the supplied examples
 
-The Chapter 3 pure TypeScript model, tokenizer/parser and reducer were extracted from these Markdown examples, compiled with TypeScript 5.8.3 in strict mode, and exercised with Node.js 22. 26 smoke assertions passed, covering successful evaluations, invalid input, formatting, chaining, fresh entry, decimal rejection and maximum length. The complete Angular UI and Vitest suite have not been built or executed in this environment; run the tests locally.
+The original edition reported 26 pure-engine smoke assertions. This illustrated edition adds a runnable Angular teaching demo with source synchronized from the chapter examples, strict template compilation, Vitest tests and real-browser checks. The demo shell adds instrumentation and visual styling; it is not a verbatim assembly of every chapter exercise. See the [verification record](../verification.md) for the executed commands, results and remaining exercise boundaries.
+
+## Senior workshop — Tests should detect a believable mistake
+
+A useful regression test would fail if someone made a plausible bug. It should also tell the next engineer which behavior broke. Testing only that a component exists or spying on a private helper gives weaker protection than exercising its public contract.
+
+### Build a risk-based test map
+
+| Risk | Best first layer | Example assertion |
+|---|---|---|
+| Precedence or parsing regression | Pure unit test | `2+3*4` produces 14 |
+| Invalid state transition | Reducer test | Repeated equals is a no-op |
+| Wrong provider scope | Fixture/DI test | Two feature stores are distinct |
+| Input/output contract breaks | Component test | Configured key emits once |
+| Malformed persisted bytes | Decoder test | Invalid records are discarded |
+| Browser default action collision | Browser test | Enter on a key activates once |
+| Reload durability breaks | Browser flow | History survives reload |
+
+Unit, integration and end-to-end are boundaries of collaboration, not labels for assertion count. A fixture using the real reducer/store and fake storage is a useful integration test because it preserves the collaboration you need to trust.
+
+### Make nondeterminism injectable
+
+If history tests depend on exact time, replace `Date.now()` in the store with an injected clock capability. If IDs become random, inject a generator. Tests can then supply deterministic values without globally changing time for unrelated behavior. Keep this proportionate: asserting a timestamp is finite does not require redesigning the app.
+
+For async tests, wait for the real condition. `fixture.whenStable()` lets the configured Angular scheduler finish known work; it does not resolve an arbitrary external request you never completed. Flush a fake HTTP request through the HTTP testing controller. Avoid sleeping for a guessed duration. In browser tests, wait for visible outcomes or a deterministic network boundary.
+
+### Debugging mission: tests pass only with detectChanges everywhere
+
+Ask whether the application actually sends a scheduling notification. A forced fixture check can make a stale zoneless UI appear correct. Use real input updates (`setInput`), user events and signal changes, then wait for stability. Keep a browser-level check for default keyboard actions and persistence. The goal is confidence in the shipping interaction, not making a fixture refresh by any means necessary.
+
+### Architecture review as a five-minute interview
+
+Describe the user action, ownership, domain transition, side effect and failure recovery. For the calculator: a typed key event reaches the controller, the feature store invokes the pure reducer, a successful transition adds bounded history, and a persistence effect writes through a replaceable port. Invalid expressions produce errors without a history record. Storage failure preserves calculation.
+
+Explain the trade-offs: local storage is not multi-user synchronization, binary floating point is not exact decimal finance, and the keyboard grammar is intentionally narrower than the engine's unary grammar. A credible senior answer includes limits and an evolution path.
+
+> **Tiny testing delight:** a single table-driven parser test can document many rules more clearly than a page of duplicated setup. The value comes from the cases you choose, not the number of lines or the coverage badge.
+
+### Interview rehearsal
+
+<details>
+<summary>1. What does 100% line coverage fail to prove?</summary>
+
+It does not prove meaningful assertions, correct boundary cases, real browser behavior, accessible interactions or absence of races. Mutation testing can probe assertion strength, but start with explicit risks and believable failure cases.
+
+</details>
+
+<details>
+<summary>2. What should be mocked in a feature integration test?</summary>
+
+Replace external or nondeterministic boundaries such as storage, clock or transport. Keep the reducer, store and child contracts real when their collaboration is the behavior under test. Mocking every collaborator can leave only assumptions being tested.
+
+</details>
+
+<details>
+<summary>3. How do you answer “Design a large Angular application”?</summary>
+
+Clarify product requirements and constraints first. Propose feature boundaries, route/loading strategy, state ownership, API contracts, authorization enforcement, accessibility, rendering mode and observability. Walk through one failure path and explain a test strategy. Then discuss team and deployment trade-offs rather than listing libraries.
+
+</details>
+
+**Final boss:** take the timed mock interview in the field guide. For every answer, give a mechanism, a calculator example, a trade-off and a way to verify it. Being able to investigate an unfamiliar question is part of readiness.

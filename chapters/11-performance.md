@@ -1,5 +1,9 @@
 # Chapter 11 — Change detection, OnPush, zoneless Angular and profiling
 
+![Render pipeline: notification, scheduling, relevant view checks, changed DOM and browser paint](../assets/infographics/11-render-pipeline.svg)
+
+> **Your unlock:** Measure a notification, a check and a frame. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** reason about when Angular checks a view and measure before optimizing. **Time:** 60–90 minutes.
 
 ## 1. Separate notifications, checks and DOM writes
@@ -60,3 +64,63 @@ Storage writes happen only on history/theme changes, not every digit. If it beco
 **Commit:** `perf(calculator): chapter 11 profile reactive rendering`
 
 **References:** [zoneless](https://angular.dev/guide/zoneless), [skip subtrees](https://angular.dev/best-practices/skipping-subtrees), [ChangeDetectorRef](https://angular.dev/api/core/ChangeDetectorRef), [Angular DevTools](https://angular.dev/tools/devtools).
+
+## Senior workshop — Separate a notification from a frame
+
+An interview answer about performance should name both the mechanism and the measurement. “OnPush makes it fast” does neither. Ask what work occurs, what triggers it, how much time it takes, and which user interaction suffers.
+
+### A four-stage model
+
+1. **Notify:** a signal write, bound event, input update or explicit mark tells Angular there may be work.
+2. **Schedule:** Angular coordinates synchronization; multiple notifications can be coalesced.
+3. **Check:** relevant template bindings are evaluated; eligible subtrees can be skipped.
+4. **Render and paint:** changed bindings produce DOM updates, followed by browser layout/paint as needed.
+
+The browser can be slow even when Angular checks are cheap: a layout-heavy CSS change, large image, expensive event handler or network waterfall can dominate. Use Angular DevTools for Angular view activity and browser tools for the broader frame and loading timeline.
+
+### Debugging mission: the timer changed state, but the screen stayed stale
+
+In the pinned zoneless demo, mutate only a plain field from a timer and render that field. Then repeat using a template-consumed signal. The difference is the notification, not whether JavaScript executed. Avoid updating another signal in the first experiment; that notification could incidentally make the plain field appear correct.
+
+For a third-party callback, publish its result into a signal or mark the relevant view. `markForCheck()` requests checking; `detectChanges()` performs a local check. Manually forcing checks everywhere can conceal an ownership/scheduling bug and complicate teardown.
+
+### Loading performance is a different axis
+
+Route lazy loading reduces code loaded for unused routes. `@defer` can delay eligible template dependencies. Neither accelerates a CPU-heavy reducer already executing on the main thread. Deferred dependencies must meet Angular's eligibility rules; referencing them eagerly in the same file can keep them eager. Do not defer the primary keypad simply to reduce an initial metric while making the first interaction worse.
+
+| Symptom | First evidence | Plausible intervention |
+|---|---|---|
+| Slow first page load | Network and bundle report | Lazy boundary, image sizing |
+| Slow filter typing | CPU profile and list size | Bound data, cache derivation, server search |
+| Rows lose focus | DOM identity inspection | Stable tracking keys |
+| UI stale after external callback | State and notification trace | Signal or explicit mark |
+| Many detached nodes | Heap and teardown experiment | Fix owner cleanup |
+
+> **Tiny Angular delight:** zoneless does not mean “no change detection.” It means Angular uses its notification mechanisms without depending on Zone.js patching browser APIs. [Zoneless requirements](https://angular.dev/guide/zoneless).
+
+### Interview rehearsal
+
+<details>
+<summary>1. Does OnPush mean the component is checked only when an input changes?</summary>
+
+No. Events, template-consumed signal changes, explicit marking and other supported notifications can make the view eligible. Mention subtree skipping and notification rules rather than a single-trigger slogan.
+
+</details>
+
+<details>
+<summary>2. How would you prove a performance change helped?</summary>
+
+Define the same workload and environment, collect a baseline and variant, compare a distribution rather than one sample, inspect the trace, and check correctness and accessibility. For shipping decisions, repeat in a representative production build. A tiny calculator may show no meaningful improvement.
+
+</details>
+
+<details>
+<summary>3. Would you send the arithmetic parser to a Web Worker?</summary>
+
+Not for a bounded 256-character expression without evidence of a bottleneck. Worker setup, communication and serialization introduce cost and complexity. Consider a worker for measured substantial CPU work, then design cancellation and response identity too.
+
+</details>
+
+**Victory checkpoint:** show one actual trace and explain what it proves and what it does not. The screenshot gallery contains real demo captures, not invented timing results.
+
+**Further reading:** [deferred loading](https://angular.dev/guide/templates/defer), [lazy route loading](https://angular.dev/guide/routing/define-routes), [Web Workers](https://angular.dev/ecosystem/web-workers).

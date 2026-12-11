@@ -1,0 +1,25 @@
+// Keep the runnable teaching demo's core examples identical to the book.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+const blocks = file => [...readFileSync(`chapters/${file}`, 'utf8').matchAll(/```ts\r?\n([\s\S]*?)```/g)].map(m => m[1]);
+const put = (path, value) => { const target = `examples/calculator-demo/src/${path}`; mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, value); };
+const two = blocks('02-templates-signals.md');
+const three = blocks('03-state-and-engine.md');
+const seven = blocks('07-history-pipes.md');
+put('models/calculator-button.ts', two[0]);
+put('constants/calculator-buttons.ts', two[1]);
+put('domain/engine.ts', three[0]);
+put('domain/calculator-state.ts', three[1]);
+put('models/history-entry.ts', seven[0]);
+put('pipes/expression-format.ts', seven[2]);
+put('components/calculator-history.ts', seven[3].replaceAll('../../pipes/', '../pipes/').replaceAll('../../models/', '../models/'));
+put('components/calculator-key.ts', blocks('04-component-communication.md')[0].replaceAll('../../models/', '../models/'));
+put('components/calculator-display.ts', blocks('05-display-data-flow.md')[0]);
+put('directives/calculator-keyboard.ts', blocks('08-directives-lifecycle.md')[0]);
+put('services/calculator-storage.ts', blocks('09-persistence.md')[0]);
+let store = blocks('06-services-di.md')[0];
+const old = `  dispatch(action: CalculatorAction): void {\n    this.state.update(state => reduce(state, action));\n  }`;
+if (!store.includes(old)) throw new Error('Chapter 6 dispatch changed; update the extractor.');
+store = store.replace(old, seven[1]).replace("@Injectable()", "import { HISTORY_LIMIT } from '../models/history-entry';\nimport type { HistoryEntry } from '../models/history-entry';\n\n@Injectable()");
+put('services/calculator-store.ts', store);
+console.log('Synced 12 source files from chapter code blocks.');

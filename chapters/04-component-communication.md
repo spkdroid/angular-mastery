@@ -1,5 +1,9 @@
 # Chapter 04 — Reusable components, inputs and outputs
 
+![Component contract: parent sends key configuration and disabled state; child emits activation intent](../assets/infographics/04-contracts.svg)
+
+> **Your unlock:** Design component APIs people can trust. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** define explicit component contracts and learn parent-child communication. **Time:** 45–60 minutes.
 
 ## 1. Extract a button component
@@ -94,3 +98,58 @@ These APIs require the corresponding imports. A legacy input is an ordinary prop
 **Commit:** `refactor(calculator): chapter 4 reusable key component`
 
 **References:** [inputs](https://angular.dev/guide/components/inputs), [outputs](https://angular.dev/guide/components/outputs), [host elements](https://angular.dev/guide/components/host-elements).
+
+## Senior workshop — Design a component API someone else can trust
+
+A reusable key is a tiny public library. Its API must say who owns data, what an event means, how disabling works, and which accessibility guarantees a consumer receives. “Reusable” is less about accepting dozens of options than about doing one useful thing predictably.
+
+### Choose the communication mechanism by ownership
+
+| Relationship | Starting choice | Calculator example |
+|---|---|---|
+| Parent supplies configuration | Required input | Key definition |
+| Child reports user intent | Typed output | `pressed` |
+| Two siblings coordinate | Common owner or feature store | Key changes display |
+| Editable reusable value | Model input or forms control | Optional theme selector |
+| Distant feature collaborators | Deliberately scoped service | History and controller |
+
+Do not introduce an application-wide Subject for a parent-child interaction. It hides the caller, widens the event's audience, and turns lifetime management into a new problem. Equally, do not pass a value through ten passive wrappers when a feature provider is the clearer boundary.
+
+### Required is not the same as validated
+
+`input.required<CalculatorButton>()` catches an omitted binding in an Angular template. It does not validate a runtime object fetched from a server, prevent deep mutation, or guarantee that dynamically created components have received their inputs before they are read. Set inputs through `ComponentRef.setInput` and render only after the contract is satisfied.
+
+Use a transform for pure normalization, such as accepting an HTML-like boolean. Use a computed value when deriving from multiple inputs. Use an event or command for a state transition. A transform that writes storage or dispatches actions makes a simple input update unexpectedly side-effectful.
+
+### Debugging mission: “One Enter press calculates twice”
+
+Look for both a native button activation and a custom keydown handler claiming Enter. Observe event propagation and check the actual focused target. Let a focused native button activate normally; the calculator surface should claim shortcuts only when appropriate. A custom Angular output itself does not bubble through ancestor components, but the originating native click can still bubble through the DOM. These are separate event systems.
+
+**Mini lab:** put a native `(click)` listener on the keypad wrapper and a `(pressed)` listener on the key. Log distinct labels temporarily. Click once, explain each notification, then remove the instrumentation. Do not fix the example by stopping every event: that can break legitimate ancestor behavior.
+
+> **Tiny Angular delight:** an output named `pressed` describes intent and leaves implementation flexible. The component can later support pointer, keyboard or assistive activation without changing its parent contract. [Output naming guidance](https://angular.dev/guide/components/outputs).
+
+### Interview rehearsal
+
+<details>
+<summary>1. Why should this key avoid injecting CalculatorStore?</summary>
+
+The key's responsibility is rendering configuration and reporting activation. A store dependency would require a feature provider even in a preview or unrelated screen and would hide its effect from the template. The feature controller already has the context to interpret the event.
+
+</details>
+
+<details>
+<summary>2. Should a disabled component emit if someone calls its emitter manually?</summary>
+
+The native disabled button prevents user activation. An emitter is still an API callable by code; it is not a security boundary. Critical validation belongs in the handler or domain transition regardless of the visual disabled state. Tests should distinguish native user behavior from direct method calls.
+
+</details>
+
+<details>
+<summary>3. When does a component need ControlValueAccessor instead of an output?</summary>
+
+When it must participate as a form control with value, touched and disabled semantics in Angular forms. A calculator action button is an action, not a form value. See the forms section of the field guide for the CVA contract.
+
+</details>
+
+**Boss challenge:** write the key's API documentation in five sentences. If you need to explain the calculator's parser to use it, the boundary is too coupled.

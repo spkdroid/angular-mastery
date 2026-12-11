@@ -1,55 +1,81 @@
-# Angular Mastery — Project 1: Calculator
+# Angular Mastery — The Illustrated Interview Edition
 
-A practical learning series for a developer who already understands Angular basics and wants senior-level frontend engineering skills. This volume covers all twelve chapters of the first of four planned projects. Chapters 1 and 2 consolidate the lessons already discussed; chapters 3–12 are new, progressive lessons.
+![A cheerful workshop assembling a calculator from colorful component blocks](assets/images/angular-workshop.png)
 
-## How to study
+**Build a small calculator. Understand a big framework. Enjoy the journey.**
 
-- Target environment: modern standalone Angular (v21 or later), strict TypeScript, SCSS, Angular CLI and Vitest. Check `ng version` and the Angular [version compatibility table](https://angular.dev/reference/versions) for your Node.js version. Older projects may use `*.component.ts` names, Zone.js and Jasmine; adapt imports and testing syntax accordingly.
-- Use your existing calculator or start with Chapter 1. Every chapter is incremental; keep earlier files unless a later chapter explicitly replaces them. Code blocks are examples to implement, not a generated complete Angular repository.
-- Study one chapter at a time. Type the code, inspect DevTools, run the acceptance checks, answer interview questions without looking at the answers, then commit.
-- Chapters 1–2 intentionally do not require a production arithmetic engine. If you experimented with `eval`, remove it in Chapter 3; do not ship it. This course defines `%` as remainder (not the percentage key found on some calculators), uses JavaScript floating-point arithmetic and supports no parentheses in the baseline engine.
-- Recommended pace: 45–90 minutes per chapter, with extra time for Chapter 3 and Chapter 12. No need to rush.
+Open **[the illustrated reader](index.html)** in your browser. It works offline, with chapter search, syntax highlighting, expandable interview answers, light/dark themes, a local progress checklist and print support. No install is needed for reading. Keep this folder together so the images resolve.
 
-## Curriculum
+Prefer Markdown? Start with [Chapter 1](chapters/01-components.md), use [the combined book](Angular-Mastery-Project-1.md), or jump to [the 50-question interview field guide](interview-field-guide.md).
 
-| Chapter | Topic | Practical milestone |
+<!-- reader-body -->
+
+## Your adventure has two paths
+
+**Build path:** follow the original 12 calculator milestones in order. Type the examples, predict the result, then run the acceptance checks. Every chapter now has a colorful visual map, a senior workshop, a debugging mission, a delightful fact or observation, and expandable interview rehearsal.
+
+**Interview path:** after each build, close the code and explain the mechanism, a concrete example, a trade-off and a verification method. Use the companion field guide for routing, HTTP, RxJS, forms, SSR, security and system design. Broad preparation includes learning how to investigate a question you have not seen before.
+
+Allow the original chapter time plus 30–45 minutes for its senior workshop. Chapters 3 and 12 may take longer. Take breaks. A carefully understood experiment beats a page of memorized definitions.
+
+## The twelve chapters, preserved and deepened
+
+| Chapter | Core concept and milestone | Senior unlock |
 |---|---|---|
-| [01](chapters/01-components.md) | Components and bootstrapping | Basic numeric display |
-| [02](chapters/02-templates-signals.md) | Templates, binding and signals | Dynamic keypad and theme |
-| [03](chapters/03-state-and-engine.md) | Types, state machines and pure functions | Safe arithmetic engine |
-| [04](chapters/04-component-communication.md) | Inputs, outputs and reusable components | Calculator button component |
-| [05](chapters/05-display-data-flow.md) | Display component and data flow | Presentational display |
-| [06](chapters/06-services-di.md) | Services and dependency injection | Feature-scoped store |
-| [07](chapters/07-history-pipes.md) | Lists, pipes and immutable history | Calculation history |
-| [08](chapters/08-directives-lifecycle.md) | Directives, keyboard events and lifecycle | Accessible keyboard controls |
-| [09](chapters/09-persistence.md) | Effects, injection tokens and storage | Persistent history and theme |
-| [10](chapters/10-component-architecture.md) | Projection, queries and encapsulation | Reusable panel and focus management |
-| [11](chapters/11-performance.md) | OnPush, zoneless and profiling | Measurable rendering improvements |
-| [12](chapters/12-testing-refactoring.md) | Unit, component and integration testing | Regression suite and final refactor |
+| [01](chapters/01-components.md) | Components, bootstrap, numeric display | AOT, template scope, runtime boundaries |
+| [02](chapters/02-templates-signals.md) | Templates, signals, keypad and theme | Conditional dependencies, equality, binding traps |
+| [03](chapters/03-state-and-engine.md) | Typed state and safe arithmetic | Invariants, exhaustiveness, grammar, precision |
+| [04](chapters/04-component-communication.md) | Inputs, outputs, reusable key | Public APIs, event systems, ownership |
+| [05](chapters/05-display-data-flow.md) | Display and one-way data flow | State taxonomy, view models, feedback loops |
+| [06](chapters/06-services-di.md) | Services, DI, feature store | Identity, aliases, contexts, lifetime |
+| [07](chapters/07-history-pipes.md) | History, lists, pipes | Tracking, cache boundaries, time and cost |
+| [08](chapters/08-directives-lifecycle.md) | Keyboard directive and lifecycle | Resource ownership, teardown, accessibility |
+| [09](chapters/09-persistence.md) | Effects, tokens and storage | Race conditions, validation, migrations |
+| [10](chapters/10-component-architecture.md) | Projection, queries, encapsulation | Declaration ownership, lazy creation, composition |
+| [11](chapters/11-performance.md) | OnPush, zoneless, profiling | Scheduling versus checking versus painting |
+| [12](chapters/12-testing-refactoring.md) | Testing and architecture | Risk-based tests, async reliability, design review |
 
-The ZIP includes `Angular-Mastery-Project-1.md` with all chapters in a single document, as well as the individual chapters. In the combined document, the chapter links above refer to the separate files in this archive.
+## A version you can reproduce
 
-## Four-project roadmap
+The build path targets standalone **Angular 21**, strict TypeScript, SCSS and explicit OnPush where used. The runnable teaching demo pins Angular **21.2.27** with a committed npm lockfile. Check `ng version` and the [official compatibility table](https://angular.dev/reference/versions) for Node.js and TypeScript requirements. Current documentation can describe newer defaults; inspect your installed version before copying configuration.
 
-1. Calculator — component architecture, signals, DI, directives, testing and rendering.
-2. Task management — routing, reactive forms, HTTP, RxJS, CRUD and guards.
-3. Financial dashboard — advanced streams, state, caching, interceptors and performance.
-4. Enterprise identity portal — authentication, authorization, feature architecture, accessibility, SSR and deployment.
+The chapter code remains incremental examples to implement. The included [Signal Lab demo](examples/calculator-demo/README.md) reuses core chapter source and adds a live state inspector for learning and screenshots. It does not implement every independent advanced lab or field-guide sketch.
 
-This package is Project 1 only. The remaining three projects are a roadmap, not included lessons.
+Chapters 1–2 intentionally scaffold arithmetic; Chapter 3 supplies a restricted parser. `%` means remainder, parentheses are excluded, floating-point arithmetic is approximate, and displayed/chained results use 12 significant digits. Keep these explicit domain decisions when reasoning about the examples.
 
-## Suggested GitHub layout
+## See it, then try it
 
-```text
-angular-mastery/
-  README.md
-  01-calculator/       # Angular CLI application
-  02-task-management/  # future
-  03-financial-dashboard/
-  04-identity-management/
-  docs/calculator/     # these chapter files
+Visit the [screenshot gallery](visual-gallery.md) for actual light, dark, error and mobile captures, with explanations of what to inspect. There are 14 SVG visual maps across the chapters and field guide. Concept art and technical diagrams are labeled separately from real browser screenshots.
+
+To run the teaching demo from this repository root:
+
+```bash
+npm ci
+npm run start:demo
 ```
 
-## Verification note
+Open the local URL printed by the CLI. To rebuild and verify the materials:
 
-Examples are written for modern Angular and use official documentation as a reference. The full Angular application has not been built or executed in this environment. Compile and run the examples against your installed CLI; the exercises and tests are part of the learning process. The pure TypeScript engine and reducer were compiled and passed 26 smoke assertions; see the verification note in Chapter 12.
+```bash
+npm run build:book
+npm run check:book
+npm run build:demo
+npm run test:demo
+npx playwright install chromium
+npm run capture
+```
+
+Editing a chapter and running `npm run build:book` regenerates the offline reader and combined Markdown. `node scripts/create-infographics.mjs` regenerates the diagrams. `node scripts/sync-demo.mjs` refreshes the demo's shared source from chapter code blocks; review and test any resulting changes.
+
+## Little Angular curiosities
+
+- **The names mark two eras:** AngularJS means v1.x; Angular is the framework from v2 onward. They are not interchangeable names for the same current API. [Official versioning notes](https://angular.dev/reference/releases).
+- **Same label, different identity:** two `InjectionToken('Settings')` expressions create different tokens. The description helps people; object identity guides DI. [Token reference](https://angular.dev/api/core/InjectionToken).
+- **A block needs no module:** built-in `@if` and `@for` need no `CommonModule` import. Pipes used inside them still need their own dependencies. [Control flow](https://angular.dev/guide/templates/control-flow).
+- **Quiet wrappers exist:** `ng-container` can host Angular behavior without adding a wrapper element to the DOM. Your CSS grid appreciates it. [Container guide](https://angular.dev/guide/templates/ng-container).
+
+## The wider journey
+
+The calculator remains Project 1. Future full projects are task management (routing/forms/HTTP), a financial dashboard (streams/cache/performance), and an identity portal (authorization/SSR/deployment). Those applications are not included. Their interview concepts are introduced now in the [field guide](interview-field-guide.md), so you do not need to wait to begin practicing them.
+
+Read the [verification record](verification.md) for executed checks and exercise boundaries. [Visual credits and generation prompt](assets/README.md) document the artwork and screenshots. Technical references are linked beside the explanations; review date: **December 11, 2026**.

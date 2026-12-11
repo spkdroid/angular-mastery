@@ -1,5 +1,9 @@
 # Chapter 08 — Directives, keyboard events and lifecycle
 
+![Resource lifetime: construction, input initialization, view work, active ownership and destruction](../assets/infographics/08-lifecycle.svg)
+
+> **Your unlock:** Own resources from creation to cleanup. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** add keyboard input without duplicating arithmetic; learn directive hosts, lifecycle and cleanup. **Time:** 60–75 minutes.
 
 ## 1. Directive vs component
@@ -110,3 +114,70 @@ Remove the calculator using `@if` and verify logs stop. Remove the experiment af
 **Commit:** `feat(calculator): chapter 8 keyboard directive and lifecycle`
 
 **References:** [directives](https://angular.dev/guide/directives), [lifecycle](https://angular.dev/guide/components/lifecycle), [host elements](https://angular.dev/guide/components/host-elements).
+
+## Senior workshop — Every resource needs an owner
+
+Lifecycle knowledge becomes valuable when a feature is mounted, removed and mounted again. If a subscription or observer outlives its intended owner, one user action can trigger duplicate work long after the original component disappeared.
+
+### Cleanup is broader than subscriptions
+
+| Resource | Ownership action | Failure symptom |
+|---|---|---|
+| Interval | Clear on destroy | Logs and work continue after removal |
+| Manual DOM listener | Remove the same listener or abort it | Duplicate shortcut handling |
+| Resize/Intersection observer | Disconnect | Callbacks retain detached targets |
+| RxJS subscription | AsyncPipe or destruction-aware teardown | Stale request/listener updates |
+| Effect-created asynchronous work | Cancel with `onCleanup` | An old run completes after a new one |
+
+Angular owns its template listeners and component lifecycle. A third-party library instance created manually may require its own `destroy()` call. Read the library contract rather than assuming garbage collection stops active work.
+
+### A destruction-aware stream experiment
+
+Use this temporary example inside a component class. The `DestroyRef` is captured in a field initializer, so it can be passed explicitly from a method invoked later:
+
+```ts
+import { DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
+
+private readonly destroyRef = inject(DestroyRef);
+startPulse(): void {
+  interval(1000).pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(n => console.debug('pulse', n));
+}
+```
+
+Destruction stops each subscription. Calling `startPulse` repeatedly still starts multiple subscriptions until destruction. Cleanup on destroy and deduplication during the owner's lifetime are different requirements. If repeated starts are allowed, model replacement/cancellation explicitly. Remove this experiment after verifying teardown.
+
+### Keyboard handling is an accessibility contract
+
+`key` expresses interpreted meaning, while `code` identifies a physical key location. Respect composition for input methods, modifier shortcuts, editable targets and native controls. Prevent default only after claiming an event. A host-scoped handler lets two calculators coexist without fighting over input.
+
+**Debugging mission:** press Enter on a focused digit key, then on the calculator surface. Explain why the former activates that digit and the latter evaluates. Now type in the history filter. It must stay an ordinary text input. Test in a real browser because simulated event dispatch does not reproduce every default action.
+
+> **Tiny Angular delight:** render callbacks can separate DOM writes from layout reads into phases. That helps avoid forced-layout ping-pong when many components integrate browser measurements. They are a different concept from class lifecycle hooks. [Render callback phases](https://angular.dev/guide/components/lifecycle).
+
+### Interview rehearsal
+
+<details>
+<summary>1. Why isn't ngOnInit a place to measure every DOM element?</summary>
+
+Inputs are initialized, but the component's view is not the same as a completed browser render. Use a suitable view query and render callback for browser measurements, with server behavior considered separately.
+
+</details>
+
+<details>
+<summary>2. Does takeUntilDestroyed guarantee there can be no leak?</summary>
+
+It scopes a subscription to a destruction lifecycle. It does not automatically clean unrelated listeners, enforce a single subscription, or prevent a root-owned subscription from lasting the application's whole lifetime. Choose the correct owner first.
+
+</details>
+
+<details>
+<summary>3. Why avoid globally preventing every keydown?</summary>
+
+It breaks text editing, shortcuts, native control activation and assistive workflows. A shortcut handler should claim a narrow, documented set of events in an appropriate scope.
+
+</details>
+
+**Victory checkpoint:** remove the calculator with `@if`, prove its temporary resource stops, recreate it, and verify exactly one intended event handler responds.

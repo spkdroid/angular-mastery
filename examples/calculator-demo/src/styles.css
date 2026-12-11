@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+app-root { display: block; min-height: 100vh; --paper: #fffaf1; --ink: #30233c; --muted: #6d5f75; --card: #fff; --button-bg: #f0e9f5; --text-color: #30233c; --display-bg: #f5f0f8; background: var(--paper); color: var(--ink); }
+app-root.night { --paper: #191625; --ink: #faf5ff; --muted: #c0b4ce; --card: #282236; --button-bg: #40364f; --text-color: #faf5ff; --display-bg: #211c2d; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, .calculator:focus-visible { outline: 3px solid #8050d4; outline-offset: 4px; }
+.topbar { display: flex; align-items: center; gap: 18px; padding: 20px 5%; border-bottom: 1px solid #9b8ba433; font-size: 12px; letter-spacing: 1.4px; }
+.brand { text-decoration: none; font-size: 32px; font-weight: 900; color: #e84462; letter-spacing: -7px; width: 44px; }
+.brand span { color: #a15de3; font-size: 23px; }
+.topbar b { font-weight: 400; color: var(--muted); }
+.theme { margin-left: auto; border: 1px solid #9b8ba455; color: var(--ink); background: var(--card); border-radius: 30px; padding: 10px 16px; font-size: 12px; letter-spacing: 0; }
+main { max-width: 1120px; margin: auto; padding: 40px 40px 28px; }
+.eyebrow { font-weight: 700; font-size: 11px; letter-spacing: 2px; color: #a34272; }
+.night .eyebrow { color: #f29bbd; }
+h1 { font-size: 64px; letter-spacing: -3px; line-height: 1.04; margin: 16px 0; font-weight: 800; }
+h1 em { color: #9251ce; font-style: normal; }
+.night h1 em { color: #c997f4; }
+.intro { color: var(--muted); margin: 0 0 28px; }
+.lab-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.calculator, .inspector { min-width: 0; border: 1px solid #9b8ba433; border-radius: 22px; background: var(--card); padding: 24px; }
+.calculator { box-shadow: 0 12px 40px #3a184b0c; }
+.section-label { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: 1.2px; font-weight: 700; margin-bottom: 18px; }
+.badge { color: #387460; background: #dff4ea; padding: 5px 9px; border-radius: 20px; letter-spacing: 0; }
+.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.keypad button.operator { background: #a34661; }
+.keypad button.equals { background: #7c419e; }
+.keypad button.action { background: #525267; }
+.hint { color: var(--muted); font-size: 11px; text-align: center; margin: 16px 0 0; }
+.live { color: #a64566; }
+h2 { font-size: 20px; margin: 12px 0 18px; letter-spacing: -.5px; }
+.graph-node { background: #efe4fa; color: #43245f; border: 1px solid #dcc6ef; border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 5px; }
+.graph-node span { grid-column: 1/-1; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.graph-node strong { font-size: 16px; }
+.graph-node code { font-size: 13px; align-self: center; max-width: 180px; overflow-wrap: anywhere; }
+.graph-node.mint { background: #e0f3ed; color: #265e4d; border-color: #c3e7db; }
+.graph-node.yellow { background: #fff0c8; color: #725719; border-color: #efdea9; }
+.connector { color: var(--muted); font-size: 10px; padding: 6px 16px; }
+.last-action { display: grid; gap: 8px; margin-top: 20px; }
+.last-action span { font-size: 9px; letter-spacing: 1px; color: var(--muted); }
+.last-action code { font-size: 12px; overflow-wrap: anywhere; }
+.history-panel { margin-top: 24px; border: 1px solid #9b8ba433; border-radius: 20px; padding: 22px; background: var(--card); }
+.history-panel h2 { display: inline-block; margin-right: 24px; }
+.history-panel label { font-size: 13px; }
+.history-panel input { border: 1px solid #9b8ba466; background: var(--paper); color: var(--ink); padding: 7px; border-radius: 7px; width: 130px; margin: 0 10px; }
+.history-panel button { border: 1px solid #9b8ba444; background: var(--paper); color: var(--ink); border-radius: 7px; padding: 7px 12px; font-size: 13px; }
+.history-panel ul { margin: 10px 0 0; list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.history-panel li { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.history-panel small { color: var(--muted); }
+footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 10px; letter-spacing: .3px; }
+@media(max-width: 680px) { main { padding: 28px 16px; } h1 { font-size: 50px; } .lab-layout { grid-template-columns: 1fr; } .topbar { padding: 15px; gap: 12px; } .topbar b { display: none; } }

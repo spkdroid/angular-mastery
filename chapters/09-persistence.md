@@ -1,5 +1,9 @@
 # Chapter 09 — Persistence, effects and injection tokens
 
+![Persistence protocol: read through a port, validate runtime data, restore, then save relevant changes](../assets/infographics/09-persistence.svg)
+
+> **Your unlock:** Treat persistence as a fallible boundary. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** persist history and theme across reloads without coupling domain code to browser storage. **Time:** 60–90 minutes.
 
 ## 1. Define a storage boundary
@@ -131,3 +135,66 @@ This illustrates dependency inversion: depend on the capability, not the browser
 **Commit:** `feat(calculator): chapter 9 versioned persistence`
 
 **References:** [effects](https://angular.dev/guide/signals/effect), [DI providers](https://angular.dev/guide/di/dependency-injection-providers), [InjectionToken](https://angular.dev/api/core/InjectionToken).
+
+## Senior workshop — Persistence is a failure boundary
+
+![Real Angular teaching demo in dark mode, preserving the same calculation result and history](../assets/screenshots/calculator-dark.png)
+
+*Theme changes presentation state. Reload the runnable companion to inspect its persisted theme/history and intentionally reset working expression.*
+
+Saving preferences is an external effect, even when the external system lives in the same browser. Storage may be stale, malformed, full or unavailable. A successful calculation should not depend on a successful storage write.
+
+### Restore and save form a small protocol
+
+1. Read raw bytes through the storage port.
+2. Validate version, shape, field bounds and identity.
+3. Publish an accepted in-memory snapshot.
+4. Register persistence for subsequent relevant changes.
+5. Report write failures without undoing valid domain state.
+
+The order matters. Registering an effect that writes defaults before restoration can erase history. If restoration becomes asynchronous, introduce an explicit readiness state and prevent initial saves until the load is resolved. Decide what happens if the user edits before the load finishes; silently replacing new work with old saved work is a race.
+
+### Type assertions do not validate data
+
+`JSON.parse(raw) as SavedCalculator` changes compiler assumptions, not the bytes. The decoder deliberately uses `unknown` and narrows it. It bounds both raw input and accepted records. It also copies only known properties into fresh objects instead of treating every persisted property as part of the application's contract.
+
+For a schema upgrade, make the path explicit: decode v1 → validate → migrate to v2 → validate v2 → publish. Test the migration with old fixtures. Unsupported versions should follow a deliberate fallback policy; never guess that a future shape is backward-compatible.
+
+### Effects and cancellation
+
+An effect may coordinate a non-reactive API, but it should not duplicate ordinary derived state. If you add delayed persistence, register the timer's cancellation with `onCleanup`. Clearing a pending timer prevents an older scheduled write, yet it also risks losing the newest data when the component is removed. That durability choice must be documented and tested.
+
+**Debugging mission:** two tabs each start from the same history, then both calculate. A single shared localStorage key provides no transaction or conflict resolution. Listening for the `storage` event can notify another tab, but does not by itself solve lost updates. Pick last-write-wins for disposable preferences, or use a backend/appropriate transactional storage when durability matters.
+
+| Persistence choice | Good fit | Cost to discuss |
+|---|---|---|
+| localStorage | Small, bounded preferences | Synchronous and limited |
+| IndexedDB | Larger structured offline data | Async lifecycle and migrations |
+| Backend | Shared durable account data | Auth, network failures, consistency |
+
+> **Tiny architecture delight:** the same `StoragePort` powers a browser implementation, an in-memory test double and a deliberately failing implementation. One small interface turns an unreliable boundary into something you can exercise deterministically.
+
+### Interview rehearsal
+
+<details>
+<summary>1. Does guarding localStorage make the app hydration-safe?</summary>
+
+It avoids a server-only API crash. Hydration also requires compatible server and initial client DOM. Restoring a different theme/history before hydration can change that DOM, so browser-only restoration may need to happen after the initial render.
+
+</details>
+
+<details>
+<summary>2. Why not save every digit?</summary>
+
+The product only promises history and theme persistence. Fewer writes reduce synchronous work and avoid retaining incomplete expressions. Persisting drafts is a different requirement with its own privacy and recovery policy.
+
+</details>
+
+<details>
+<summary>3. Would retrying every failed storage write indefinitely help?</summary>
+
+No. A quota or permission problem may be permanent. Bound retries where useful, preserve in-memory behavior, and surface a clear status. An infinite retry loop can waste CPU and repeatedly fail without improving durability.
+
+</details>
+
+**Boss challenge:** inject a port whose `read` and `write` throw. The calculator must still produce `2+3=5`, and the user must receive understandable feedback.

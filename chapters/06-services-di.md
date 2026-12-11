@@ -1,5 +1,9 @@
 # Chapter 06 — Services, dependency injection and feature-scoped state
 
+![Injector tree: two calculator component providers own two distinct store instances](../assets/infographics/06-injectors.svg)
+
+> **Your unlock:** Predict which injector supplies an instance. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** understand injectors and provider scope by moving feature state out of the component. **Time:** 60–75 minutes.
 
 ## 1. Why a service now?
@@ -90,3 +94,76 @@ Temporarily render two `<app-calculator />` elements in `app.html`. Enter differ
 **Commit:** `refactor(calculator): chapter 6 feature scoped store`
 
 **References:** [DI essentials](https://angular.dev/essentials/dependency-injection), [hierarchical injectors](https://angular.dev/guide/di/hierarchical-dependency-injection), [providers](https://angular.dev/guide/di/dependency-injection-providers).
+
+## Senior workshop — Predict the instance before running the app
+
+DI is a lookup system plus object ownership. The question is not just “Is this injectable?” but “Which injector answers this request, and how long does its instance live?” A root provider can be shadowed by a nearer component provider for the same token.
+
+### Provider choices have different identity semantics
+
+| Provider | Meaning | Interview trap |
+|---|---|---|
+| `useClass` | Construct the selected implementation | A second provider can construct a second instance |
+| `useExisting` | Resolve another token as the same object | An alias, not a new object |
+| `useValue` | Return the supplied value | A mutable object may be shared by all consumers |
+| `useFactory` | Produce a value using dependencies | Resolution is scoped; not a fresh call on every injection |
+| `multi: true` | Contribute to an array under a token | All consumers must expect the collection contract |
+
+For example, `{ provide: ReadOnlyStore, useExisting: CalculatorStore }` can expose an alternative token backed by the existing store. `ReadOnlyStore` must be a real runtime token (a class or `InjectionToken`), not a TypeScript interface. Substituting `useClass: CalculatorStore` would construct a distinct instance under that provider.
+
+### Injection context is synchronous
+
+`inject()` works during Angular-managed construction and synchronous provider factories. Capturing a dependency before an asynchronous boundary is different from injecting afterward. This is an illustrative service pattern:
+
+```ts
+import { Injectable, InjectionToken, inject } from '@angular/core';
+
+const LOG = new InjectionToken<(message: string) => void>('Log', {
+  providedIn: 'root', factory: () => message => console.info(message),
+});
+
+@Injectable({ providedIn: 'root' })
+export class Audit {
+  private readonly log = inject(LOG);
+  async record(): Promise<void> {
+    await Promise.resolve();
+    this.log('Saved'); // Dependency was captured during construction.
+    // inject(LOG) here would have no automatic injection context.
+  }
+}
+```
+
+Even `runInInjectionContext` does not preserve the context across `await`. Constructor injection also works; choose clarity and consistency rather than treating `inject()` as a requirement for every class.
+
+### Debugging mission: two calculators unexpectedly mirror each other
+
+Check component providers, then application providers. Inspect the store obtained from each feature element's injector. If both point to one root instance, state sharing is expected. If the store is independent but reload behavior collides, check the storage key: DI isolation does not imply persistence isolation. This distinction becomes crucial in multi-tenant screens.
+
+For SSR, think about the server request boundary too. Do not place one user's request state in a module-level mutable object. A provider graph must match request and application ownership, not merely make a test pass.
+
+> **Tiny Angular delight:** two `InjectionToken('Settings')` calls create different tokens even though their descriptions match. The description is a debugging label; object identity determines resolution. [InjectionToken API](https://angular.dev/api/core/InjectionToken).
+
+### Interview rehearsal
+
+<details>
+<summary>1. Why can TestBed.inject return a different store from the component?</summary>
+
+It resolves from the test environment injector. The component may supply its own nearer provider. Ask the fixture's element injector for the actual component-scoped dependency when asserting instance state.
+
+</details>
+
+<details>
+<summary>2. Does providedIn: 'root' guarantee one instance in every possible context?</summary>
+
+It supplies a root-level provider in an application environment. Local overrides or separate application environments can create other instances. State the scope explicitly instead of calling every root service a universal singleton.
+
+</details>
+
+<details>
+<summary>3. How do you break a circular dependency?</summary>
+
+First revisit responsibilities and dependency direction. Extract a shared capability or pass intent through the feature owner. `forwardRef` can address some declaration-reference timing cases; it does not repair an actual runtime construction cycle.
+
+</details>
+
+**Boss challenge:** draw three component hosts and their providers, predict which consumers share a store, then validate reference equality in a fixture.

@@ -1,5 +1,9 @@
 # Chapter 02 — Templates, data binding and reactive state
 
+![Reactive graph: display feeds computed character count and status, while theme has a separate consumer](../assets/infographics/02-reactive-graph.svg)
+
+> **Your unlock:** Predict a reactive graph before running it. The core build comes first; the senior workshop adds deeper reasoning and interview practice.
+
 **Goal:** replace repeated markup with a typed keypad; understand reactive dependencies, derived state and rendering. **Time:** 60–90 minutes.
 
 ## 1. Model the keypad
@@ -258,3 +262,78 @@ Try Angular DevTools and inspect the DOM. A component check is not the same thin
 **Commit:** `feat(calculator): chapter 2 templates and reactive state`
 
 **References:** [binding](https://angular.dev/guide/templates/binding), [control flow](https://angular.dev/guide/templates/control-flow), [signals](https://angular.dev/guide/signals), [effects](https://angular.dev/guide/signals/effect), [two-way binding](https://angular.dev/guide/templates/two-way-binding), [OnPush](https://angular.dev/best-practices/skipping-subtrees).
+
+## Senior workshop — Read the reactive graph
+
+![Real Angular Signal Lab showing result 56, a derived count and completed history](../assets/screenshots/calculator-light.png)
+
+*A real browser capture of the included teaching demo. The inspector is custom instrumentation backed by signals. Follow its source → derived value → template path. [Explore the gallery](../visual-gallery.md).*
+
+Think of the display, character count and status as a tiny dependency graph. A write invalidates affected consumers; a computed value is recalculated when needed. This is different from executing every derivation immediately after each assignment.
+
+### Predict first, run second
+
+This is a standalone TypeScript experiment using Angular's signal functions, independent of the calculator class:
+
+```ts
+import { computed, signal } from '@angular/core';
+
+const detailed = signal(false);
+const expression = signal('2+3');
+let runs = 0; // Teaching instrumentation only.
+const caption = computed(() => {
+  runs++;
+  return detailed() ? `Expression: ${expression()}` : 'Calculator';
+});
+
+console.log(caption(), runs); // Calculator, 1
+expression.set('9*9');
+console.log(caption(), runs); // Calculator, 1
+detailed.set(true);
+console.log(caption(), runs); // Expression: 9*9, 2
+```
+
+Only reads from the most recent execution are dependencies. While `detailed` is false, `expression` is not read. After the branch changes, it becomes a dependency. Production computed functions should remain pure; the counter is deliberately temporary instrumentation.
+
+### Five traps worth recognizing
+
+| Trap | What happened | Repair |
+|---|---|---|
+| `items().push(item)` | Deep mutation bypassed a signal write | Publish a new array |
+| `.set(existingObject)` | Default equality sees the same reference | Use an immutable replacement |
+| Effect copies a computed result into another signal | Two writable sources can drift | Derive with `computed` |
+| `untracked` wraps the whole effect | Necessary dependencies disappeared | Exclude only incidental reads |
+| Template method does a sort | Repeated work and possibly mutation | Derive a copied, sorted list |
+
+Equality is a policy decision. A custom equality function can suppress notifications for values considered equivalent, but comparison itself costs time and can conceal meaningful changes. Prefer clear immutable updates before adding deep equality. `untracked` prevents dependency collection for a read; it does not freeze a value or prevent writes.
+
+### Binding is more than punctuation
+
+`[disabled]="false"` writes a boolean DOM property. `disabled="false"` is still a present HTML boolean attribute, so the button is disabled. `[attr.aria-expanded]` targets an accessibility attribute; `null` removes an attribute binding. Interpolation renders text rather than executing HTML. A signal getter must be called in a binding when you want its value.
+
+> **Tiny Angular delight:** `@if` and `@for` are built-in template syntax. They do not require importing `CommonModule` just to use these blocks. The pipe or directive you use beside them still needs its own template dependency. [Control-flow guide](https://angular.dev/guide/templates/control-flow).
+
+### Interview rehearsal
+
+<details>
+<summary>1. Why can updating a signal leave a particular computed value unchanged?</summary>
+
+It may not be a dependency of that computed's current branch, equality may suppress the update, or the derived result may be equivalent. Separate invalidation, recomputation and the resulting value. Inspect reads before adding effects.
+
+</details>
+
+<details>
+<summary>2. Are an Observable and a signal interchangeable?</summary>
+
+A signal exposes a current value synchronously. An Observable describes a sequence of notifications that can include errors and completion, with subscription and cancellation semantics. Use streams to express time and concurrency; bridge once at a suitable view boundary. See the field guide for HTTP examples.
+
+</details>
+
+<details>
+<summary>3. Why not track a changing list by its array index?</summary>
+
+The index identifies a position. When rows move, a view's local state or focus may become associated with a different record. Track a stable record key for mutable lists. Index tracking can be appropriate for a truly static list whose positions never change.
+
+</details>
+
+**Boss challenge:** make two conditional computed branches, draw which dependencies are active in each, then prove your prediction with a temporary execution counter. Remove instrumentation when done.
