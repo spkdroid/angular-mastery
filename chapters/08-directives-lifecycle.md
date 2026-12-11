@@ -1,0 +1,112 @@
+# Chapter 08 — Directives, keyboard events and lifecycle
+
+**Goal:** add keyboard input without duplicating arithmetic; learn directive hosts, lifecycle and cleanup. **Time:** 60–75 minutes.
+
+## 1. Directive vs component
+
+Attribute directives attach behavior to an existing element. Structural directives traditionally create/remove embedded views; built-in `@if` and `@for` cover common structural cases. A component is a directive that owns its own view. A keyboard behavior belongs on the calculator surface rather than in each key.
+
+Create `directives/calculator-keyboard.ts`:
+
+```ts
+import { Directive, output } from '@angular/core';
+import type { CalculatorAction } from '../domain/calculator-state';
+import type { Digit, Operator } from '../models/calculator-button';
+
+export function actionFromKey(key: string): CalculatorAction | undefined {
+  if (/^[0-9]$/.test(key)) return { kind: 'digit', value: key as Digit };
+  if (/^[+*/%\-]$/.test(key)) return { kind: 'operator', value: key as Operator };
+  switch (key) {
+    case '.': return { kind: 'decimal' };
+    case 'Enter': case '=': return { kind: 'equals' };
+    case 'Escape': return { kind: 'clear' };
+    case 'Backspace': return { kind: 'backspace' };
+    default: return undefined;
+  }
+}
+
+@Directive({
+  selector: '[appCalculatorKeyboard]', standalone: true,
+  host: { '(keydown)': 'handleKey($event)' },
+})
+export class CalculatorKeyboard {
+  readonly calculatorKey = output<CalculatorAction>();
+
+  handleKey(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement &&
+        (target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])') || target.isContentEditable)) return;
+    // Preserve native Enter/Space activation for a focused button.
+    if (event.key === 'Enter' && target instanceof HTMLElement && target.closest('button, a')) return;
+    const action = actionFromKey(event.key);
+    if (!action) return;
+    event.preventDefault();
+    this.calculatorKey.emit(action);
+  }
+}
+```
+
+`KeyboardEvent.key` represents the interpreted key, unlike physical `code`; layouts can differ. The directive listens only inside its host. It ignores editing fields, composition, shortcuts and native button Enter activation. It prevents default only after claiming a recognized key. Avoid a global listener unless the product genuinely needs global keyboard shortcuts; multiple calculator instances would otherwise react simultaneously.
+
+In the parent, add `CalculatorKeyboard` to `imports`, import `CalculatorAction`, and expose:
+
+```ts
+onKeyboardAction(action: CalculatorAction): void {
+  this.store.dispatch(action);
+}
+```
+
+Modify the section opening tag:
+
+```html
+<section class="calculator" [class.light-theme]="theme() === 'light'"
+  aria-label="Calculator" tabindex="0" appCalculatorKeyboard
+  (calculatorKey)="onKeyboardAction($event)">
+```
+
+Keep focus visible (`.calculator:focus-visible { outline: 3px solid #60a5fa; }`). Tab to the calculator surface, type `2+3` then Enter. If focus is on a key, Enter activates that key natively; `=` evaluates the expression. Do not remove native button accessibility.
+
+## 2. Lifecycle mental model
+
+| API | Purpose |
+|---|---|
+| constructor | DI and field initialization, before bound inputs are ready |
+| `ngOnChanges` | Respond to changed bound inputs; first invocation precedes `ngOnInit` |
+| `ngOnInit` | One-time initialization after initial inputs |
+| `ngDoCheck` | Custom checking, frequently called; avoid expensive work |
+| `ngAfterContentInit/Checked` | Projected content queries and checks |
+| `ngAfterViewInit/Checked` | Own view queries and checks |
+| `afterNextRender` / `afterEveryRender` | Render callbacks for DOM-oriented work; browser-only |
+| `ngOnDestroy` / `DestroyRef` | Cleanup resources when owner is destroyed |
+
+Add a temporary lifecycle experiment to `CalculatorKey`: implement `OnChanges`, `OnInit` and `OnDestroy`, log hook names (import the interfaces), then conditionally render the keypad with `@if`. Toggle it and observe initialization/destruction. Remove logging afterward. Avoid changing bound state in after-checked hooks; it can create inconsistent checks and expression-changed errors. Chapter 10 uses render callbacks for focus.
+
+## 3. Resource cleanup experiment
+
+For a temporary timer in the parent:
+
+```ts
+import { DestroyRef, inject } from '@angular/core';
+// Inside class:
+private readonly destroyRef = inject(DestroyRef);
+// In existing constructor (browser-only experiment):
+const timer = setInterval(() => console.debug('alive'), 1000);
+this.destroyRef.onDestroy(() => clearInterval(timer));
+```
+
+Remove the calculator using `@if` and verify logs stop. Remove the experiment afterward. Angular cleans up its own template/host listeners, but manually registered listeners, intervals and external subscriptions need explicit ownership. In later projects, `takeUntilDestroyed` from `@angular/core/rxjs-interop` will simplify Observable cleanup when used with the appropriate injection context or explicit `DestroyRef`.
+
+## 4. Lab and interview questions
+
+- Keyboard: `7*8=` gives 56; Escape clears; Backspace deletes; invalid keys are ignored.
+- Type in history filter; calculator must not change. Tab navigation and focused native buttons remain functional.
+- Render two calculators; only the focused calculator responds.
+- Why not use `document.addEventListener` everywhere? It creates global coupling, competing listeners and cleanup responsibilities.
+- When do inputs become available? Initial bound values are ready by `ngOnInit`; `ngOnChanges` runs first when applicable.
+- Difference between content and view lifecycle? Projected nodes versus nodes declared in the component template.
+- Why avoid `ngDoCheck` for polling? It is a frequent hook; explicit reactive state is more predictable.
+
+**Commit:** `feat(calculator): chapter 8 keyboard directive and lifecycle`
+
+**References:** [directives](https://angular.dev/guide/directives), [lifecycle](https://angular.dev/guide/components/lifecycle), [host elements](https://angular.dev/guide/components/host-elements).

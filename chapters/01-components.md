@@ -1,0 +1,193 @@
+# Chapter 01 — Components and application fundamentals
+
+**Goal:** understand how Angular starts, creates component instances and connects state to the DOM. **Time:** 45–60 minutes.
+
+## 1. Set up the workspace
+
+Inside your `angular-mastery` repository, create the app if you do not already have one:
+
+```bash
+node --version
+npm --version
+npx @angular/cli new calculator-app --directory 01-calculator --standalone --strict --style=scss --routing=false --ssr=false --skip-git --defaults
+cd 01-calculator
+npx ng version
+npm start
+```
+
+Visit `http://localhost:4200`. If your Angular CLI has generated different filenames, use those throughout. Keep the generated `app.config.ts` and `main.ts`.
+
+```text
+src/
+  index.html
+  main.ts
+  styles.scss
+  app/
+    app.ts
+    app.html
+    app.scss
+    app.config.ts
+    app.spec.ts
+```
+
+`angular.json` controls workspace targets and build options; `package.json` defines dependencies/scripts; TypeScript configuration controls compilation and strictness. `index.html` supplies the document and root host, while `main.ts` bootstraps Angular. `app.config.ts` contains application-level providers.
+
+## 2. Bootstrapping and the component tree
+
+The modern standalone entry point resembles:
+
+```ts
+import { bootstrapApplication } from '@angular/platform-browser';
+import { App } from './app/app';
+import { appConfig } from './app/app.config';
+
+bootstrapApplication(App, appConfig).catch(console.error);
+```
+
+The browser loads the document and application bundle; Angular sets up its injector and rendering infrastructure, instantiates the root component and renders the component tree. A traditional NgModule application instead bootstraps a module. Standalone components import their own template dependencies and do not need an NgModule declaration.
+
+A component is a directive with a template. Its class supplies state and behavior, its metadata tells Angular how to interpret it, and its template describes the view. Its selector identifies its host DOM element. Think of a component as roughly analogous to a Compose UI boundary, but note that Angular components have persistent class instances and a different rendering/lifecycle model.
+
+## 3. Generate your feature component
+
+```bash
+npx ng generate component features/calculator
+```
+
+Replace `src/app/features/calculator/calculator.ts`:
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-calculator',
+  standalone: true,
+  imports: [],
+  templateUrl: './calculator.html',
+  styleUrl: './calculator.scss',
+})
+export class Calculator {
+  readonly display = signal('0');
+
+  appendDigit(digit: string): void {
+    this.display.update(current => current === '0' ? digit : current + digit);
+  }
+
+  clear(): void {
+    this.display.set('0');
+  }
+
+  backspace(): void {
+    this.display.update(value => value.slice(0, -1) || '0');
+  }
+}
+```
+
+Metadata walkthrough:
+
+- `@Component`: compiler-recognized decorator; without it this is an ordinary class.
+- `selector`: the tag used in a parent's template.
+- `standalone`: allows direct import into another standalone component. Explicit here for learning even though modern Angular defaults to standalone.
+- `imports`: dependencies visible to the template (components, directives, pipes, compatible NgModules). A TypeScript import alone does not establish template scope.
+- `templateUrl` / `styleUrl`: component HTML and styles.
+
+The component stores a string, not a number, because values such as `0.` and `12.50` are valid display text even when a numeric conversion would lose formatting. `readonly` prevents reassigning the signal reference, not changing its value. Signals are read with `display()`, written with `.set()`, and transformed with `.update()`.
+
+## 4. Connect the root
+
+`src/app/app.ts`:
+
+```ts
+import { Component } from '@angular/core';
+import { Calculator } from './features/calculator/calculator';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [Calculator],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
+})
+export class App {}
+```
+
+`app.html`:
+
+```html
+<main>
+  <h1>Angular Calculator</h1>
+  <app-calculator />
+</main>
+```
+
+`app.scss`:
+
+```scss
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px;
+}
+```
+
+## 5. Create the first template
+
+`calculator.html`:
+
+```html
+<section class="calculator" aria-label="Calculator">
+  <div class="display" aria-live="polite">{{ display() }}</div>
+  <div class="keypad">
+    <button type="button" (click)="appendDigit('1')">1</button>
+    <button type="button" (click)="appendDigit('2')">2</button>
+    <button type="button" (click)="appendDigit('3')">3</button>
+    <button type="button" (click)="clear()">AC</button>
+    <button type="button" (click)="backspace()" aria-label="Backspace">⌫</button>
+  </div>
+</section>
+```
+
+Interpolation (`{{ }}`) reads the component state and renders text; event binding (`(click)`) invokes a handler. A click leads to a state update, a reactive notification, view checking and a DOM update. No manual `document.getElementById` is needed.
+
+`calculator.scss`:
+
+```scss
+:host { display: block; width: 100%; max-width: 340px; }
+.calculator { background: #18181b; color: white; border-radius: 16px; padding: 20px; }
+.display {
+  background: #27272a; color: white; padding: 20px;
+  font-size: 36px; text-align: right; border-radius: 8px;
+  margin-bottom: 16px; overflow-wrap: anywhere;
+}
+.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+button {
+  border: 0; border-radius: 8px; background: #3f3f46;
+  color: white; padding: 12px; font-size: 20px; cursor: pointer;
+  &:hover { filter: brightness(1.15); }
+  &:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+}
+```
+
+`:host` styles the `app-calculator` element. Default emulated encapsulation scopes component styles through generated attributes; it is not a security boundary. Inspect the DOM in DevTools to see host and template elements.
+
+## 6. Lab and acceptance checks
+
+- Add numeric buttons 0–9 manually. Chapter 2 will remove repetition.
+- Click 1, 2, 3: `123`; AC: `0`; press 0, 0, 5: `5`.
+- Press 8, 9, backspace: `8`; backspace again: `0`.
+- Inspect host attributes and component tree. Draw the flow from click to DOM update.
+- If you already implemented arithmetic using `eval()`, leave it as a local learning experiment for now; the course replaces it in Chapter 3.
+
+## 7. Interview questions (answer first)
+
+1. Component vs directive? A component owns a template; other directives extend behavior or structure without their own component template.
+2. Why standalone? Template dependencies can be expressed locally; no declaration module is required.
+3. Does `readonly` make a signal immutable? No, its writable API can still update its value.
+4. Host vs view? The host is the matched DOM element; the view is what Angular renders from the component template.
+5. Why declarative rendering? State drives the UI, making rendering predictable and reducing imperative DOM coupling.
+6. What does bootstrapping establish? Application infrastructure, injector, root component and initial rendering.
+
+**Commit:** `feat(calculator): chapter 1 component fundamentals`
+
+**References:** [Components](https://angular.dev/guide/components), [host elements](https://angular.dev/guide/components/host-elements), [binding](https://angular.dev/guide/templates/binding), [signals](https://angular.dev/guide/signals).

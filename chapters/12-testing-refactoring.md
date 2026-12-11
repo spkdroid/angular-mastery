@@ -1,0 +1,255 @@
+# Chapter 12 — Testing, SOLID principles and final refactoring
+
+**Goal:** build a regression suite for the domain, Angular services, component contracts and complete user flows. **Time:** 90–120 minutes.
+
+## 1. Testing strategy
+
+Use Vitest in modern new Angular CLI projects; an older project may use Jasmine/Karma, so inspect `package.json` and `angular.json`. Run `npx ng test` and `npx ng build`. For a non-watch run, use `npx ng test --watch=false` where supported. Pure domain tests do not need `TestBed`; Angular service and component tests use it for DI and view rendering. End-to-end browser tests validate actual keyboard behavior and reloads that DOM emulators may not fully represent. Keep most arithmetic coverage in cheap pure tests.
+
+## 2. Unit-test the parser
+
+`domain/engine.spec.ts`:
+
+```ts
+import { describe, it, expect } from 'vitest';
+import { evaluate, formatResult } from './engine';
+
+describe('arithmetic engine', () => {
+  it.each([
+    ['2+3*4', 14], ['10-3-2', 5], ['8/4*2', 4],
+    ['-5*2', -10], ['2*-3', -6], ['8%3', 2],
+    ['.5+1.5', 2], ['1e-7*2', 2e-7], [' 2 + 3 ', 5],
+  ] as const)('evaluates %s', (expression, expected) => {
+    const result = evaluate(expression);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value).toBeCloseTo(expected, 12);
+  });
+  it.each(['', '1/0', '8%0', '1..2', '2+', '2abc', 'alert(1)', '1e999', '1e308*2', '(2+3)'])('rejects %s', expression => {
+    expect(evaluate(expression).ok).toBe(false);
+  });
+  it('rounds display values intentionally', () => {
+    expect(formatResult(0.1 + 0.2)).toBe('0.3');
+  });
+  it('bounds input size', () => expect(evaluate('9'.repeat(257)).ok).toBe(false));
+});
+```
+
+Use table-driven tests for precedence and malformed inputs. Coverage is not correctness by itself: test meaningful boundaries, not only lines executed.
+
+## 3. Test state transitions
+
+`domain/calculator-state.spec.ts`:
+
+```ts
+import { describe, it, expect } from 'vitest';
+import { INITIAL_STATE, MAX_LENGTH, reduce } from './calculator-state';
+import type { CalculatorAction } from './calculator-state';
+
+function play(...actions: CalculatorAction[]) {
+  return actions.reduce(reduce, INITIAL_STATE);
+}
+describe('calculator reducer', () => {
+  const sum: CalculatorAction[] = [
+    { kind: 'digit', value: '2' }, { kind: 'operator', value: '+' },
+    { kind: 'digit', value: '3' }, { kind: 'equals' },
+  ];
+  it('calculates and starts a fresh expression', () => {
+    expect(play(...sum)).toEqual({ kind: 'result', expression: '5' });
+    expect(play(...sum, { kind: 'digit', value: '7' })).toEqual({ kind: 'editing', expression: '7' });
+  });
+  it('chains from a result', () => {
+    expect(play(...sum, { kind: 'operator', value: '*' }, { kind: 'digit', value: '4' }, { kind: 'equals' }).expression).toBe('20');
+  });
+  it('prevents duplicate decimals', () => {
+    expect(play({ kind: 'decimal' }, { kind: 'decimal' }).expression).toBe('0.');
+  });
+  it('bounds input even when UI validation is bypassed', () => {
+    const actions: CalculatorAction[] = Array.from({ length: MAX_LENGTH + 5 }, () => ({ kind: 'digit', value: '9' }));
+    expect(play(...actions).expression).toHaveLength(MAX_LENGTH);
+  });
+  it('clears an error', () => {
+    const state = play({ kind: 'operator', value: '/' }, { kind: 'digit', value: '0' }, { kind: 'equals' });
+    expect(state.kind).toBe('error');
+    expect(reduce(state, { kind: 'clear' })).toEqual(INITIAL_STATE);
+  });
+});
+```
+
+Add tests for backspace, leading zeros, trailing operator replacement, repeated equals and error recovery. Tests should assert externally observable state, not private methods. A reducer test is a useful analogue to a Kotlin ViewModel's pure state transition tests.
+
+## 4. Test DI and history
+
+`services/calculator-store.spec.ts`:
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, it, expect } from 'vitest';
+import { CalculatorStore } from './calculator-store';
+
+describe('CalculatorStore', () => {
+  let store: CalculatorStore;
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [CalculatorStore] });
+    store = TestBed.inject(CalculatorStore);
+  });
+  it('records only a successful calculation', () => {
+    store.dispatch({ kind: 'digit', value: '2' });
+    store.dispatch({ kind: 'operator', value: '+' });
+    store.dispatch({ kind: 'digit', value: '3' });
+    store.dispatch({ kind: 'equals' });
+    store.dispatch({ kind: 'equals' });
+    expect(store.display()).toBe('5');
+    expect(store.history()).toHaveLength(1);
+    expect(store.history()[0]).toMatchObject({ expression: '2+3', result: '5' });
+    store.clearHistory();
+    expect(store.history()).toEqual([]);
+    expect(store.display()).toBe('5');
+  });
+  it('starts independently for each instance', () => {
+    expect(store.display()).toBe('0');
+    expect(store.history()).toEqual([]);
+  });
+});
+```
+
+To test component-scoped services, use `fixture.debugElement.injector.get(CalculatorStore)`; `TestBed.inject` resolves the testing environment injector and might return a different instance or fail. If deterministic timestamps become important, inject a clock token rather than mocking global time everywhere.
+
+## 5. Test a reusable component contract
+
+`components/calculator-key/calculator-key.spec.ts`:
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { describe, it, expect, vi } from 'vitest';
+import { CalculatorKey } from './calculator-key';
+import type { CalculatorButton } from '../../models/calculator-button';
+
+const key: CalculatorButton = { id: '7', label: '7', value: '7', type: 'number' };
+describe('CalculatorKey', () => {
+  it('emits the configured key and honors disabled', async () => {
+    await TestBed.configureTestingModule({ imports: [CalculatorKey] }).compileComponents();
+    const fixture = TestBed.createComponent(CalculatorKey);
+    fixture.componentRef.setInput('button', key);
+    const emitted = vi.fn();
+    fixture.componentInstance.pressed.subscribe(emitted);
+    await fixture.whenStable();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    expect(button.textContent?.trim()).toBe('7');
+    button.click();
+    expect(emitted).toHaveBeenCalledWith(key);
+    fixture.componentRef.setInput('disabled', true);
+    await fixture.whenStable();
+    expect(button.disabled).toBe(true);
+    button.click();
+    expect(emitted).toHaveBeenCalledTimes(1);
+  });
+});
+```
+
+Use `setInput` to exercise Angular's real input-update mechanism. A required input must be supplied before rendering. Prefer `await fixture.whenStable()` in zoneless-aware tests; avoid forcing change detection to mask missing scheduling notifications. Older zone-based test setups may need their normal fixture initialization and change-detection pattern.
+
+## 6. Integration test with a fake storage port
+
+Replace the generated placeholder `calculator.spec.ts` with an integration test:
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { describe, it, expect } from 'vitest';
+import { Calculator } from './calculator';
+import { CALCULATOR_STORAGE, STORAGE_KEY, decodeSaved } from './services/calculator-storage';
+import type { StoragePort } from './services/calculator-storage';
+
+describe('Calculator feature', () => {
+  it('calculates through the UI and persists history', async () => {
+    const memory = new Map<string, string>();
+    const storage: StoragePort = {
+      read: key => memory.get(key) ?? null,
+      write: (key, value) => { memory.set(key, value); },
+    };
+    await TestBed.configureTestingModule({
+      imports: [Calculator],
+      providers: [{ provide: CALCULATOR_STORAGE, useValue: storage }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(Calculator);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    for (const label of ['2', 'Add', '3', 'Calculate result']) {
+      const button = root.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+      expect(button).not.toBeNull();
+      button!.click();
+      await fixture.whenStable();
+    }
+    expect(root.querySelector('app-calculator-display')?.textContent?.trim()).toBe('5');
+    const saved = decodeSaved(memory.get(STORAGE_KEY) ?? null);
+    expect(saved.history[0]).toMatchObject({ expression: '2+3', result: '5' });
+  });
+});
+```
+
+This test uses the real reducer, store and child components, substituting only the external storage boundary. Update the generated `app.spec.ts` as well: the starter assertions may expect the original welcome UI. Assert the new heading and calculator host instead.
+
+Additional tests to write: `decodeSaved(null)`, corrupted JSON, unsupported version, duplicate IDs, invalid timestamps/results; a failing storage port; keyboard mapping using `actionFromKey`; filter input not triggering calculator actions; actual browser reload; multiple independent feature providers with separate storage keys if you add instance persistence. Test accessibility by navigating only with Tab, Enter, Space and Escape, using visible focus and descriptive labels. Screen-reader announcements should be understandable; consider reducing announcements if every digit becomes noisy.
+
+## 7. Final architecture review
+
+```text
+features/calculator/
+  calculator.ts / .html / .scss / .spec.ts
+  components/
+    calculator-key/
+    calculator-display/
+    calculator-history/
+    calculator-panel/
+  constants/calculator-buttons.ts
+  models/calculator-button.ts
+  models/history-entry.ts
+  domain/engine.ts / engine.spec.ts
+  domain/calculator-state.ts / calculator-state.spec.ts
+  services/calculator-store.ts / calculator-store.spec.ts
+  services/calculator-storage.ts
+  directives/calculator-keyboard.ts
+  pipes/expression-format.ts
+```
+
+- Single responsibility: parser evaluates, reducer transitions, store orchestrates state, components render, directive translates keyboard input, storage persists.
+- Open/closed: adding a key often changes configuration and a deliberate action handler rather than copying UI markup. Avoid overclaiming: new arithmetic grammar still requires domain changes.
+- Liskov substitution: alternate storage implementations must honor the port's contract; callers handle failures consistently.
+- Interface segregation: storage exposes only read/write; child inputs are small and typed.
+- Dependency inversion: the feature depends on `StoragePort`, not a concrete browser implementation. Domain functions depend on no Angular infrastructure.
+
+Do a cleanup pass: remove logs and experiments, unused imports, duplicate CSS, obsolete specs and unsafe evaluator code. Keep public APIs small. Do not introduce a generic repository or global event bus without a real need. Run `npx ng build` and the test suite, and document known limitations.
+
+## 8. Final acceptance matrix
+
+| Scenario | Expected |
+|---|---|
+| Numeric keypad and keyboard | Both dispatch the same actions |
+| Precedence / remainder | `2+3*4=14`, `8%3=2` |
+| Invalid expression / division by zero | Error, no history entry |
+| Result chaining / next number | Consistent reducer transitions |
+| History and theme reload | Persist; expression resets |
+| Corrupt or unavailable storage | Safe defaults or warning; calculator works |
+| Filter / recall / clear history | Correct data and stable identity |
+| Tab, focus, native button activation | Usable without mouse |
+| Test / production build | Successful locally |
+
+## 9. Senior interview recap
+
+1. What makes the engine testable? Pure functions, explicit grammar, structured results, no Angular or browser dependency.
+2. Why mock storage rather than the store? Preserve actual business logic in integration tests, replacing only an external boundary.
+3. Why not test everything via browser clicks? Browser tests are slower and less diagnostic; pure tests cover many more edge cases cheaply.
+4. How do you verify OnPush? Test with real input/signal notifications and profile view checks rather than relying only on manually triggered detection.
+5. How do you protect against regression? Test state transitions, errors, public component contracts and critical cross-component flows; run in CI.
+6. What is an architectural trade-off here? Feature scope improves isolation but a shared persistence key limits multi-instance use; rounding and remainder semantics are explicit choices.
+
+**Commit:** `test(calculator): chapter 12 regression suite and architecture cleanup`
+
+**References:** [testing overview](https://angular.dev/guide/testing), [testing services](https://angular.dev/guide/testing/services), [component testing](https://angular.dev/guide/testing/components-basics), [zoneless testing](https://angular.dev/guide/zoneless).
+
+## Next project
+
+Move to Task Management. Reuse the lessons on standalone component contracts, DI scope, reactive state and testable domain logic while adding routing, HTTP, reactive forms, RxJS and asynchronous state. Keep the calculator as a reference project, not as a dependency of the next app.
+
+## Verification of the supplied examples
+
+The Chapter 3 pure TypeScript model, tokenizer/parser and reducer were extracted from these Markdown examples, compiled with TypeScript 5.8.3 in strict mode, and exercised with Node.js 22. 26 smoke assertions passed, covering successful evaluations, invalid input, formatting, chaining, fresh entry, decimal rejection and maximum length. The complete Angular UI and Vitest suite have not been built or executed in this environment; run the tests locally.
