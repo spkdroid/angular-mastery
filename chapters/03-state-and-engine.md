@@ -305,3 +305,21 @@ Only if it acquired a real dependency or policy requiring substitution. Pure fun
 </details>
 
 **Victory checkpoint:** defend each state transition, explain precision policy, and propose three adversarial parser inputs before looking at the tests.
+
+## Worked interview walkthrough
+
+**Interviewer:** How would you evaluate 2+3*4 without eval and recover from division by zero?
+
+**20-second answer:** Tokenize a restricted grammar, respect operator precedence, and express valid and failed evaluation as explicit state transitions.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the state-machine image: editing leads to result or error. |
+| **TRACE** | `2+3*4 -> tokens -> multiplication first -> addition -> result 14 -> new digit starts editing` |
+| **EXAMPLE** | Enter 2+3*4= for 14. Then enter 1/0= for an error; entering 7 should recover into a fresh expression. |
+| **TRAP** | Executing the input as JavaScript accepts a much broader language than arithmetic. |
+| **VERIFY** | Check precedence, rejected tokens, zero division, and the digit-after-error transition at pure function boundaries. |
+
+**Language bridge:** Use the Chapter 00 discriminated-union and exhaustive-switch vocabulary to explain state invariants. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

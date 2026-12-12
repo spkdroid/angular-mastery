@@ -198,3 +198,21 @@ No. A quota or permission problem may be permanent. Bound retries where useful, 
 </details>
 
 **Boss challenge:** inject a port whose `read` and `write` throw. The calculator must still produce `2+3=5`, and the user must receive understandable feedback.
+
+## Worked interview walkthrough
+
+**Interviewer:** How do you restore history without trusting storage or overwriting it too early?
+
+**20-second answer:** Read through a boundary, parse and validate, restore accepted state, then begin deliberate persistence.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the persistence image: read, validate, restore, save. |
+| **TRACE** | `stored text -> parse unknown -> version/shape/bounds checks -> restore -> save relevant changes` |
+| **EXAMPLE** | Valid saved history survives reload. A string result where a number is required falls back safely and must not become a trusted entry. |
+| **TRAP** | An effect that saves defaults before restoration can overwrite the saved history. |
+| **VERIFY** | Check malformed JSON, invalid schema, unavailable storage and restore-before-save ordering. |
+
+**Language bridge:** Reuse the Chapter 00 language lab, then explain the additional version, bound and storage-failure policies. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

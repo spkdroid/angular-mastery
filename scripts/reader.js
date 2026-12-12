@@ -15,7 +15,7 @@
   mobile.addEventListener('change', closeMenu);
   function updateProgress() {
     const total = [...completed].filter(id => document.getElementById(id)?.dataset.chapter).length;
-    document.getElementById('progress-count').textContent = `${total} / 12`;
+    document.getElementById('progress-count').textContent = `${total} / ${pages.filter(page => page.dataset.chapter).length}`;
     document.getElementById('course-progress').value = total;
     links.forEach(a => a.classList.toggle('done', completed.has(a.hash.slice(1))));
     document.querySelectorAll('.complete-button').forEach(button => {
@@ -33,7 +33,7 @@
     pages.forEach(p => { const active = p === page; p.classList.toggle('active', active); p.hidden = !active; });
     links.forEach(a => { if (a.hash === '#' + page.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.getElementById('breadcrumb').textContent = page.dataset.label;
-    document.title = `${page.dataset.label} · Angular Mastery`;
+    document.title = `${page.dataset.label} · Frontend Fundamentals - Book 1`;
     closeMenu();
     const h = page.querySelector('h1');
     if (h) h.tabIndex = -1;

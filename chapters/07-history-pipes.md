@@ -205,3 +205,21 @@ No. It runs when its binding's input arguments change. Its reuse is local to the
 </details>
 
 **Boss challenge:** test insertion, deletion and reordering while a history row is focused. Write down both the retained node identity and the displayed record; verifying only the row count misses the bug.
+
+## Worked interview walkthrough
+
+**Interviewer:** Why does focus appear to jump to the wrong history record after prepending?
+
+**20-second answer:** Tracking by position can associate a reused row with a different record. Track stable record identity for changing lists.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | In the identity image, records 12 and 11 move but keep their IDs. |
+| **TRACE** | `new calculation -> new array -> prepend id 13 -> match old rows by id -> preserve row identity` |
+| **EXAMPLE** | Start with records 12 and 11, focus 12, then prepend 13. The row for 12 should retain its association even though its position changes. |
+| **TRAP** | A numeric array index is not a stable entity identifier when order changes. |
+| **VERIFY** | Compare rendered identity/focus before and after prepend; confirm a pure pipe receives changed inputs when its result must change. |
+
+**Language bridge:** Connect immutable array transforms, reference identity and stable IDs from Chapter 00. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

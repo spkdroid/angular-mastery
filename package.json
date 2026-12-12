@@ -5,6 +5,7 @@
   "scripts": {
     "build:book": "node scripts/build-book.mjs",
     "check:book": "node scripts/check-book.mjs",
+    "check:prerequisites": "node scripts/check-prerequisites.mjs",
     "build:demo": "ng build demo",
     "start:demo": "ng serve demo --host 127.0.0.1",
     "test:demo": "ng test demo --watch=false",

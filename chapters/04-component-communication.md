@@ -153,3 +153,21 @@ When it must participate as a form control with value, touched and disabled sema
 </details>
 
 **Boss challenge:** write the key's API documentation in five sentences. If you need to explain the calculator's parser to use it, the boundary is too coupled.
+
+## Worked interview walkthrough
+
+**Interviewer:** How can the same key component serve multiple calculator screens?
+
+**20-second answer:** Keep rendering configuration in inputs and report activation intent through a typed output; let the feature decide the action.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Follow the contracts image: configuration goes to the child; intent returns to the parent. |
+| **TRACE** | `parent config -> child input -> native button click -> pressed output -> parent dispatch` |
+| **EXAMPLE** | Supply the add-key definition. Activating it emits that key once; the parent maps it to an operator action. |
+| **TRAP** | Injecting the calculator store into every reusable key couples presentation to one feature. |
+| **VERIFY** | Use a host to assert the emitted payload; confirm disabled keys emit nothing. |
+
+**Language bridge:** Explain the object contract and callback payload before discussing Angular input/output APIs. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

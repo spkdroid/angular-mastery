@@ -2,6 +2,14 @@
 
 These are **real browser screenshots** of the included Angular Signal Lab, captured automatically with Playwright. The shell is an instrumented teaching companion; its calculator logic and component contracts come from the chapter examples. They are not screenshots of Angular DevTools, invented benchmark results or generated UI illustrations.
 
+## Book 1 prerequisites in the reader
+
+![Real offline reader showing Chapter 00, language foundations and its learning workflow image](assets/screenshots/reader-prerequisites.png)
+
+**Look for:** Chapter 00 before the Angular milestones, the four-book roadmap in navigation, and a labeled visual route from JavaScript through TypeScript into Angular. The book contains 13 chapters and 21 diagrams. The diagram itself is an authored SVG; this image is a browser capture of its placement in the reader.
+
+**Try it:** open Chapter 00, predict the closure or event-loop output, then use “Open answers” to rehearse. Mark the prerequisite complete; progress includes it alongside the twelve Angular chapters.
+
 ## 1. A calculation, a graph, a little aha
 
 ![Real Angular demo in light mode showing result 56, the derived character count, and calculation history](assets/screenshots/calculator-light.png)

@@ -10,10 +10,14 @@ The final generation prompt was:
 
 ## Technical infographics
 
-The 14 files in `infographics/` are deterministic SVG diagrams authored for this tutorial. Regenerate them with `node scripts/create-infographics.mjs`. Labels are actual editable text, diagrams include titles/descriptions, and their Markdown alt text provides context. They are conceptual models, not exact internal Angular implementation diagrams.
+The 21 files in `infographics/` are deterministic SVG diagrams authored for this tutorial. Regenerate them with `node scripts/create-infographics.mjs`. Labels are actual editable text, diagrams include titles/descriptions, and their Markdown alt text provides context. They are conceptual models, not exact internal Angular implementation diagrams.
 
 ## Browser screenshots
 
 Files in `screenshots/` are Playwright captures of the local book reader and Angular teaching demo. Reproduce with `npm run capture`. The browser clock is fixed for reproducible dates. Screenshots are captured directly from the rendered interface without image editing. The state inspector belongs to this tutorial and is not Angular DevTools.
 
 The implementation and referenced APIs are explained in the chapters. No performance timings are inferred from screenshot appearance.
+
+## Book 1 language and series visuals
+
+Six Chapter 00 diagrams explain the learning path, build/runtime boundary, shallow copies, closures, event-loop order and runtime validation. The series-roadmap diagram distinguishes the included first book from the three planned books. These seven additions use the same deterministic SVG generator and contain editable labels, arrows, titles and descriptions. They are explanatory images, not browser screenshots.

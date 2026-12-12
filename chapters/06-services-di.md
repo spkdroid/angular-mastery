@@ -167,3 +167,21 @@ First revisit responsibilities and dependency direction. Extract a shared capabi
 </details>
 
 **Boss challenge:** draw three component hosts and their providers, predict which consumers share a store, then validate reference equality in a fixture.
+
+## Worked interview walkthrough
+
+**Interviewer:** Why do two calculator instances unexpectedly share their expression?
+
+**20-second answer:** The provider scope determines which consumers receive the same service instance.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the injector-tree image: each component provider owns a distinct store. |
+| **TRACE** | `calculator A provider -> store A; calculator B provider -> store B` |
+| **EXAMPLE** | Provide CalculatorStore on each feature component. Enter 7 in A; B should retain 0. Move provision to the shared root to observe shared identity. |
+| **TRAP** | Two independent stores can still collide if both persist to the same external storage key. |
+| **VERIFY** | Assert instance identity and state isolation separately; investigate persistence as another boundary. |
+
+**Language bridge:** A class is a runtime value. An interface is erased, so use an appropriate runtime token for an abstract dependency. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

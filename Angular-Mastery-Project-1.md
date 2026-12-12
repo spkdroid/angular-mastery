@@ -1,8 +1,816 @@
-# Angular Mastery — Illustrated Interview Edition
+# Web Frontend Fundamentals - Book 1: JavaScript, TypeScript and Angular Foundations
 
 ![Conceptual Angular workshop](assets/images/angular-workshop.png)
 
+Book 1 of a planned four-book series. Includes language prerequisites and twelve Angular calculator milestones.
+
 An offline companion to the individual chapters. Sources are maintained in chapters/*.md and the companion Markdown files. Regenerate with npm run build:book.
+
+
+---
+
+
+
+## One fundamentals book, first in a four-book series
+
+This repository is **Book 1: JavaScript, TypeScript and Angular Foundations** in **Web Frontend Fundamentals**. It combines a detailed language prerequisite chapter with the twelve Angular calculator milestones. Three more books are planned around connected applications, reactive dashboards and production identity systems. Read the [series roadmap](series-roadmap.md) for the scope and availability of each book.
+
+**Start here:** [Chapter 00](chapters/00-javascript-typescript-prerequisites.md) covers browser basics, JavaScript scope, equality, object references, immutable updates, functions, closures, classes, callbacks, arrays, the event loop and Promises. It then develops TypeScript inference, null checks, interfaces, unions, runtime validation, generics, utility types, modules and Angular decorators. Six visual diagrams, prediction exercises, ten expandable interview answers and a runnable language lab connect these foundations to Angular.
+
+Use the shared visual cues: **SEE → PREDICT → RUN → EXPLAIN → VERIFY**. Every Angular chapter has example code, an image/diagram, interview questions, a senior workshop and a worked interview walkthrough that traces a concrete scenario. Diagrams use labels and arrows as well as color. Rehearse a 20-second mechanism, then a two-minute example with a trade-off and a way to verify it.
+
+## Your adventure has two paths
+
+**Build path:** start with Chapter 00, then follow the original 12 calculator milestones in order. Type the examples, predict the result, then run the acceptance checks. Every chapter now has a colorful visual map, a senior workshop, a debugging mission, a delightful fact or observation, and expandable interview rehearsal.
+
+**Interview path:** after each build, close the code and explain the mechanism, a concrete example, a trade-off and a verification method. Use the companion field guide for routing, HTTP, RxJS, forms, SSR, security and system design. Broad preparation includes learning how to investigate a question you have not seen before.
+
+Allow the original chapter time plus 30–45 minutes for its senior workshop. Chapters 3 and 12 may take longer. Take breaks. A carefully understood experiment beats a page of memorized definitions.
+
+## The prerequisite chapter and twelve Angular milestones
+
+| Chapter | Core concept and milestone | Senior unlock |
+|---|---|---|
+| [00](chapters/00-javascript-typescript-prerequisites.md) | JavaScript and TypeScript for Angular | Runtime behavior, typed contracts, validation and interview lab |
+| [01](chapters/01-components.md) | Components, bootstrap, numeric display | AOT, template scope, runtime boundaries |
+| [02](chapters/02-templates-signals.md) | Templates, signals, keypad and theme | Conditional dependencies, equality, binding traps |
+| [03](chapters/03-state-and-engine.md) | Typed state and safe arithmetic | Invariants, exhaustiveness, grammar, precision |
+| [04](chapters/04-component-communication.md) | Inputs, outputs, reusable key | Public APIs, event systems, ownership |
+| [05](chapters/05-display-data-flow.md) | Display and one-way data flow | State taxonomy, view models, feedback loops |
+| [06](chapters/06-services-di.md) | Services, DI, feature store | Identity, aliases, contexts, lifetime |
+| [07](chapters/07-history-pipes.md) | History, lists, pipes | Tracking, cache boundaries, time and cost |
+| [08](chapters/08-directives-lifecycle.md) | Keyboard directive and lifecycle | Resource ownership, teardown, accessibility |
+| [09](chapters/09-persistence.md) | Effects, tokens and storage | Race conditions, validation, migrations |
+| [10](chapters/10-component-architecture.md) | Projection, queries, encapsulation | Declaration ownership, lazy creation, composition |
+| [11](chapters/11-performance.md) | OnPush, zoneless, profiling | Scheduling versus checking versus painting |
+| [12](chapters/12-testing-refactoring.md) | Testing and architecture | Risk-based tests, async reliability, design review |
+
+## A version you can reproduce
+
+The build path targets standalone **Angular 21**, strict TypeScript, SCSS and explicit OnPush where used. The runnable teaching demo pins Angular **21.2.27** with a committed npm lockfile. Check `ng version` and the [official compatibility table](https://angular.dev/reference/versions) for Node.js and TypeScript requirements. Current documentation can describe newer defaults; inspect your installed version before copying configuration.
+
+The chapter code remains incremental examples to implement. The included [Signal Lab demo](examples/calculator-demo/README.md) reuses core chapter source and adds a live state inspector for learning and screenshots. It does not implement every independent advanced lab or field-guide sketch.
+
+Chapters 1–2 intentionally scaffold arithmetic; Chapter 3 supplies a restricted parser. `%` means remainder, parentheses are excluded, floating-point arithmetic is approximate, and displayed/chained results use 12 significant digits. Keep these explicit domain decisions when reasoning about the examples.
+
+## See it, then try it
+
+Visit the [screenshot gallery](visual-gallery.md) for actual light, dark, error and mobile captures, with explanations of what to inspect. There are 21 SVG visual maps across the chapters and field guide. Concept art and technical diagrams are labeled separately from real browser screenshots.
+
+To run the teaching demo from this repository root:
+
+```bash
+npm ci
+npm run start:demo
+```
+
+Open the local URL printed by the CLI. To rebuild and verify the materials:
+
+```bash
+npm run build:book
+npm run check:book
+npm run check:prerequisites
+npm run build:demo
+npm run test:demo
+npx playwright install chromium
+npm run capture
+```
+
+Editing a chapter and running `npm run build:book` regenerates the offline reader and combined Markdown. `node scripts/create-infographics.mjs` regenerates the diagrams. `node scripts/sync-demo.mjs` refreshes the demo's shared source from chapter code blocks; review and test any resulting changes.
+
+## Little Angular curiosities
+
+- **The names mark two eras:** AngularJS means v1.x; Angular is the framework from v2 onward. They are not interchangeable names for the same current API. [Official versioning notes](https://angular.dev/reference/releases).
+- **Same label, different identity:** two `InjectionToken('Settings')` expressions create different tokens. The description helps people; object identity guides DI. [Token reference](https://angular.dev/api/core/InjectionToken).
+- **A block needs no module:** built-in `@if` and `@for` need no `CommonModule` import. Pipes used inside them still need their own dependencies. [Control flow](https://angular.dev/guide/templates/control-flow).
+- **Quiet wrappers exist:** `ng-container` can host Angular behavior without adding a wrapper element to the DOM. Your CSS grid appreciates it. [Container guide](https://angular.dev/guide/templates/ng-container).
+
+## The wider journey: Books 2, 3 and 4
+
+The calculator is Book 1's Angular project. Future books develop full projects are task management (routing/forms/HTTP), a financial dashboard (streams/cache/performance), and an identity portal (authorization/SSR/deployment). Those three books and their applications are planned and are not included. See the [series roadmap](series-roadmap.md). Their interview concepts are introduced now in the [field guide](interview-field-guide.md), so you do not need to wait to begin practicing them.
+
+Read the [verification record](verification.md) for executed checks and exercise boundaries. [Visual credits and generation prompt](assets/README.md) document the artwork and screenshots. Technical references are linked beside the explanations; review date: **December 12, 2026**.
+
+
+---
+
+# Web Frontend Fundamentals — A four-book learning series
+
+**A shared foundation for building, explaining and interviewing for web frontend systems.**
+
+![Four-book workflow: language and Angular foundations, connected applications, reactive dashboards, production identity and delivery](assets/infographics/series-roadmap.svg)
+
+This repository is **Book 1: JavaScript, TypeScript and Angular Foundations**. Its prerequisite chapter and twelve calculator chapters form one fundamentals book. Three more books are planned; their full manuscripts and applications are not included here. The existing interview field guide introduces concepts that those books can develop into projects.
+
+## The four-book plan
+
+| Book | Project and scope | Interview outcome | Availability |
+|---|---|---|---|
+| **1 · Language and Angular foundations** | JavaScript, TypeScript, browser basics; calculator; components, signals, state, DI, persistence, tests | Trace a click through a typed state transition into a rendered view; explain ownership and failure boundaries | **This repository**, Chapter 00 and Chapters 01–12 |
+| **2 · Connected frontend applications** | Task management; routing, reactive forms, HTTP, validation, asynchronous states and accessible interactions | Explain a complete user journey, request lifecycle, error handling and cancellation | Planned |
+| **3 · Reactive data and frontend performance** | Financial dashboard; RxJS, concurrent streams, caching, data visualization, profiling and performance budgets | Defend a concurrency/cache policy and verify performance claims with measurements | Planned |
+| **4 · Production frontend systems** | Identity portal; authentication, authorization, security boundaries, SSR/hydration, deployment and observability | Discuss trust, rendering strategy, operational failure and production trade-offs | Planned |
+
+The sequence follows the projects already outlined in this repository. Future titles and chapter lists can evolve; the shared series name and foundation-to-production progression give them a consistent home. Book 1 is not a claim to cover every browser, CSS, accessibility or frontend interview topic exhaustively.
+
+## The learning pattern used in every chapter
+
+**SEE → PREDICT → BUILD → TRACE → EXPLAIN → VERIFY**
+
+Start with a labeled picture, read a short mechanism, run an example, follow a workflow, and practice an interview answer. A good answer gives a mechanism, a concrete example, a trade-off and evidence. Color reinforces meaning; labels and arrows carry the explanation even without color.
+
+In Book 1, each Angular chapter includes a visual map, incremental example code, a senior workshop, interview questions and a worked interview walkthrough. Chapter 00 adds six language diagrams, independent experiments, ten expandable answers and a runnable validation lab. Treat screenshots as observations of the demo, and diagrams as explanatory models.
+
+## Book 1 reading routes
+
+| Starting point | Route | What to demonstrate before moving on |
+|---|---|---|
+| New to JavaScript or TypeScript | Chapter 00 in four sessions, then 01–12 | Predict runtime behavior; validate unknown data; explain typed contracts |
+| Comfortable with languages, new to Angular | Chapter 00 readiness gate, then 01–12 | Build each calculator milestone and explain its boundaries |
+| Preparing for an interview | Prerequisite rehearsal, chapter walkthroughs, then field guide | Give a 20-second answer, two-minute example and one verification method |
+| Returning to a topic | Reader search and chapter contents | Reproduce a failure and show the repair |
+
+Read [the offline illustrated reader](index.html), [the prerequisite chapter](chapters/00-javascript-typescript-prerequisites.md), or [the combined Book 1 Markdown](Web-Frontend-Fundamentals-Book-1.md). The older `Angular-Mastery-Project-1.md` filename remains an identical generated copy for existing links.
+
+## Continuing into the planned books
+
+Keep each future application independent. Reuse design reasoning and learning conventions rather than requiring the calculator as a runtime dependency. For each future book, carry forward a prerequisite recap, a visual topic map, worked interview questions, runnable milestone examples and an honest verification record. Add cross-book links when those repositories exist.
+
+Start practicing the broader topics now in [the interview field guide](interview-field-guide.md). Its HTTP, routing, forms, RxJS and SSR examples are independent design exercises, not completed future books.
+
+
+---
+
+# Chapter 00 — JavaScript and TypeScript prerequisites for Angular
+
+**Web Frontend Fundamentals · Book 1 · Language foundations**
+
+![Learning route from JavaScript values and functions through asynchronous work and TypeScript contracts into Angular](assets/infographics/00-learning-path.svg)
+
+> **Your unlock:** read an Angular component and explain which behavior comes from JavaScript, which checks come from TypeScript, and which work belongs to Angular.
+
+**Goal:** learn the language mechanisms used throughout Chapters 1–12. **Time:** four sessions of 60–90 minutes plus practice. No Angular knowledge is assumed. Basic familiarity with files, HTML elements and CSS selectors helps; section 1 supplies a browser refresher.
+
+**How to study:** follow **SEE → PREDICT → RUN → EXPLAIN → VERIFY**. Each section pairs a worked example with an interview prompt and an Angular connection. Code blocks are independent experiments unless a shared file is explicitly named. JavaScript blocks run in a browser console or a `.mjs` file with Node. TypeScript blocks need a compiler; section 2 explains how. Expected failures are labeled and should be tried separately.
+
+| Visual cue | What to do |
+|---|---|
+| **SEE** | Follow the labeled image or workflow from left to right |
+| **PREDICT** | Say the output before running the example |
+| **EXPLAIN** | Give a 20-second mechanism, then a concrete example |
+| **TRAP** | Identify a believable mistake and its repair |
+| **VERIFY** | Check an observable result or a compiler diagnostic |
+| **ANGULAR BRIDGE** | Connect the language idea to a later chapter |
+
+The diagrams use words, numbers and arrows as well as color. Every visual has alternative text and opens at full size in the reader. Work through sessions A (sections 1–7), B (8–11), C (12–17), and D (18–21).
+
+## 1. Browser foundations: HTML, CSS, JavaScript and events
+
+HTML describes structure and meaning, CSS controls presentation, and JavaScript supplies behavior. The DOM is the browser's object model of the document. A button has keyboard activation behavior built in; a clickable `div` requires additional work to provide an equivalent experience.
+
+Save this as an HTML file and open it:
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Before Angular</title>
+<style>button { padding: 12px; } output { margin-left: 12px; }</style>
+<button type="button" id="add">Add one</button>
+<output id="count" aria-live="polite">0</output>
+<script type="module">
+  const button = document.querySelector('#add');
+  const output = document.querySelector('#count');
+  let count = 0;
+  button.addEventListener('click', () => {
+    count += 1;
+    output.textContent = String(count);
+  });
+</script>
+</html>
+```
+
+**SEE:** `pointer click / Enter / Space → native button click → handler → count → textContent`. Click twice; the output is `2`. `textContent` renders text. Do not place untrusted content into `innerHTML`.
+
+**Interview:** “What does Angular add to this?” It connects state and templates through framework-managed views, component boundaries and dependency injection. **ANGULAR BRIDGE:** Chapter 1 bootstraps a component; Chapter 4 uses native buttons inside reusable components. Direct DOM manipulation is useful for understanding the browser, but later examples express this UI through Angular bindings.
+
+## 2. JavaScript runtime versus TypeScript checks
+
+![Workflow: TypeScript source is checked, build tools emit JavaScript, the browser executes JavaScript, Angular coordinates views](assets/infographics/00-build-runtime.svg)
+
+JavaScript is the language executed by the browser. TypeScript adds a static type system and tooling. Type annotations, interfaces and type aliases do not become runtime validators. A build may also transform language features and bundle modules. Angular compilation additionally processes component metadata and templates.
+
+```ts
+function add(left: number, right: number): number {
+  return left + right;
+}
+console.log(add(2, 3)); // 5
+// add('2', 3); // Expected compile error; uncomment separately.
+```
+
+The function's runtime arithmetic remains JavaScript arithmetic. Its emitted shape is effectively `function add(left, right) { return left + right; }`.
+
+To run independent TypeScript experiments with the repository's installed compiler:
+
+```bash
+npm ci
+```
+
+Create `scratch.ts`, paste one TypeScript example, then run:
+
+```bash
+npx tsc scratch.ts --strict --target ES2022 --module commonjs --lib ES2022,DOM --skipLibCheck --noEmitOnError --outDir .work/prerequisites
+node .work/prerequisites/scratch.js
+```
+
+Use `--noEmit` instead of `--outDir ...` for experiments involving browser APIs or Angular imports; those require a browser or Angular build to execute. Do not paste multiple independent examples into one file because names may repeat. The supplied language lab runs with `npm run check:prerequisites` after installation.
+
+**Interview:** “Can a TypeScript interface reject malformed API JSON?” No. Static checks use declared information; external values need runtime checks. **TRAP:** `JSON.parse(text) as User` makes a claim without checking it. [TypeScript basics](https://www.typescriptlang.org/docs/handbook/2/basic-types.html).
+
+## 3. Variables, scope, hoisting and the temporal dead zone
+
+Prefer `const` when a binding will not be reassigned and `let` when it will. Both have block scope. `var` has function scope and can expose an `undefined` binding before its assignment. A `let` or `const` binding exists in its scope before declaration executes but cannot be accessed during that temporal dead zone.
+
+```js
+const label = 'Calculator';
+let clicks = 0;
+if (true) {
+  const label = 'Keypad';
+  clicks += 1;
+  console.log(label); // Keypad
+}
+console.log(label, clicks); // Calculator 1
+console.log(before); // undefined
+var before = 10;
+// console.log(later); // Expected ReferenceError; try separately.
+// let later = 10;
+```
+
+**PREDICT:** does the inner `label` replace the outer value? No: it shadows it inside the block. “Hoisted” does not mean every declaration can be read safely before its line.
+
+**Interview:** “Does `const` make an object immutable?” It prevents rebinding, while its properties may still change. **ANGULAR BRIDGE:** a component's `readonly display = signal('0')` protects the property assignment; the signal can still publish new values. [Variable declarations](https://www.typescriptlang.org/docs/handbook/variable-declarations.html).
+
+## 4. Values, coercion, equality and numeric edge cases
+
+Strings, numbers, booleans, `undefined`, `null`, bigints and symbols are primitives. Arrays, functions and ordinary objects have reference identity. `null` usually expresses an intentional empty value; `undefined` commonly means absent or not assigned. Avoid relying on implicit conversions when interpreting user input.
+
+```js
+console.log('2' + 3);             // '23'
+console.log(Number('2') + 3);     // 5
+console.log(Number(''));          // 0: validate empty input first!
+console.log(0 === false);         // false
+console.log(0 == false);          // true: coercive equality
+console.log(Number.isNaN(NaN));   // true
+console.log(NaN === NaN);         // false
+console.log(Object.is(NaN, NaN)); // true
+console.log(Object.is(0, -0));    // false
+console.log(0.1 + 0.2);           // 0.30000000000000004
+```
+
+Prefer `===` for routine comparisons. `Object.is` differs at `NaN` and signed zero; Angular signals use it as their default equality policy. Binary floating-point cannot represent every decimal exactly. Formatting a displayed result does not make its underlying arithmetic exact.
+
+```js
+const savedLimit = 0;
+console.log(savedLimit || 20); // 20
+console.log(savedLimit ?? 20); // 0
+const settings = { display: { precision: 0 } };
+console.log(settings.display?.precision ?? 12); // 0
+```
+
+`||` replaces falsy values, including `0`, `''` and `false`; `??` replaces only `null` and `undefined`. Optional chaining stops a property-access chain when the value is nullish. It does not prove the rest of an external object has a valid schema.
+
+**Interview:** “Why store calculator display text as a string?” A partial input such as `0.` is meaningful editing state even though converting it loses the trailing decimal. **ANGULAR BRIDGE:** Chapters 1–3 distinguish input text from evaluated numbers. [Equality reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness).
+
+## 5. Object identity, shallow copies and immutable updates
+
+![Reference image: original and alias share a nested object; spreading only the outer object still shares it; copying each changed level separates it](assets/infographics/00-reference-copy.svg)
+
+Assignment copies an object's reference. Spread creates a new outer object, but nested objects retain their references. To update a nested field immutably, copy each level on the changed path.
+
+```js
+const previous = { settings: { theme: 'light' }, history: [5] };
+const alias = previous;
+const shallow = { ...previous };
+console.log(alias === previous);                   // true
+console.log(shallow === previous);                 // false
+console.log(shallow.settings === previous.settings); // true
+const next = {
+  ...previous,
+  settings: { ...previous.settings, theme: 'dark' },
+};
+console.log(previous.settings.theme); // light
+console.log(next.settings.theme);     // dark
+console.log(next.history === previous.history); // true: unchanged branch
+```
+
+**SEE:** `old state → copy changed path → new state → publish`. Keeping an unchanged branch shared is intentional structural sharing. `Object.freeze` is shallow, and TypeScript `readonly` is a compile-time restriction. A JSON stringify/parse round trip is not a universal clone: it loses or changes unsupported values. [Spread and shallow copying](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax).
+
+**Interview:** “Why can `items().push(item)` leave a signal view stale?” The array is mutated without publishing a distinct value through the signal API. **ANGULAR BRIDGE:** use `items.update(old => [...old, item])` in Chapters 2 and 7; keep original input values intact for tests.
+
+## 6. Destructuring, rest, spread and template literals
+
+Destructuring reads named fields or array positions. Rest collects remaining values; spread expands values. A destructuring default applies to `undefined`, not `null`. A template literal interpolates expressions into a string.
+
+```js
+const key = { id: 'add', label: '+', disabled: false };
+const { id, label: text, disabled = true } = key;
+const [first, ...remaining] = [7, 8, 9];
+const updated = { ...key, disabled: true }; // later field wins
+function total(...values) {
+  return values.reduce((sum, value) => sum + value, 0);
+}
+console.log(`${id}: ${text}, disabled=${disabled}`); // add: +, disabled=false
+console.log(first, remaining.join(',')); // 7 '8,9'
+console.log(total(...[2, 3, 4]), updated.disabled); // 9 true
+```
+
+**Interview:** “What is the difference between rest and spread?” Describe collection versus expansion with the function above. **TRAP:** `{ disabled: true, ...key }` restores `key.disabled`, giving `false`. **ANGULAR BRIDGE:** typed input objects, reducer transitions and view models use these operations throughout the book.
+
+## 7. Functions, callbacks, purity and control flow
+
+A function is a value: you can assign it, pass it or return it. A callback is a function supplied for later invocation; it need not be asynchronous. A pure function depends on its inputs and produces no externally visible side effect.
+
+```ts
+type Operation = (left: number, right: number) => number;
+const add: Operation = (left, right) => left + right;
+function apply(left: number, right: number, operation: Operation): number {
+  return operation(left, right);
+}
+function divide(left: number, right: number): number {
+  if (right === 0) throw new Error('Division by zero');
+  return left / right;
+}
+console.log(apply(2, 3, add)); // 5; callback executes synchronously
+try {
+  divide(4, 0);
+} catch (error: unknown) {
+  console.log(error instanceof Error ? error.message : 'Unknown failure');
+}
+```
+
+Use guard clauses to reject invalid input early. Use `switch` when variants need different behavior. Loop with `for...of` for values; `for...in` enumerates property keys and is usually unsuitable for processing an array's items.
+
+**Interview:** “Why move arithmetic into plain functions?” They are easy to run, reuse and test without constructing a component. **ANGULAR BRIDGE:** Chapter 3's parser and reducer are ordinary TypeScript functions. A signal update callback should return a next value; avoid unrelated side effects inside it.
+
+## 8. Closures and lexical scope
+
+![Closure workflow: a factory creates a count binding, returned callbacks retain access, a second factory call has an independent count](assets/infographics/00-closures.svg)
+
+A closure combines a function with access to its lexical environment. It retains access to a binding, rather than automatically taking an immutable snapshot of its current value. [Closure guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures).
+
+```js
+function createCounter() {
+  let count = 0;
+  return () => ++count;
+}
+const first = createCounter();
+const second = createCounter();
+console.log(first(), first(), second()); // 1 2 1
+
+let label = 'before';
+const readLabel = () => label;
+label = 'after';
+console.log(readLabel()); // after
+```
+
+**SEE:** `factory call → local binding → returned function → later read/write`. The two counters capture separate environments. A callback can keep otherwise unreachable data alive while the callback remains reachable.
+
+**Interview:** “Why does a callback still see data after its factory returns?” Its closure retains access to that environment. **TRAP:** a long-lived listener can retain a destroyed feature's data unless its ownership is managed. **ANGULAR BRIDGE:** Chapters 2 and 8 use callbacks for reactive derivations and cleanup.
+
+## 9. Classes, prototypes, this and callback identity
+
+JavaScript classes provide syntax over its prototype-based model. Instance fields belong to each instance; ordinary instance methods are looked up through the prototype. For an ordinary function, `this` depends on how it is called. An arrow function captures `this` from its surrounding context.
+
+```ts
+class Keypad {
+  private count = 0;
+  press(): number { return ++this.count; }
+  readonly pressLater = (): number => this.press();
+}
+const keypad = new Keypad();
+const stableCallback = keypad.pressLater;
+console.log(keypad.press(), stableCallback()); // 1 2
+const detached = keypad.press;
+// detached(); // Expected runtime TypeError: receiver was lost.
+const bound = keypad.press.bind(keypad);
+console.log(bound()); // 3
+```
+
+`private` restricts TypeScript access; JavaScript `#privateField` provides runtime private-field semantics. `readonly` prevents reassignment through the checked type. A constructor can initialize fields; TypeScript parameter properties such as `constructor(readonly name: string) {}` also declare and assign a property. Prefer small composed collaborators to deep inheritance chains. [Class semantics](https://www.typescriptlang.org/docs/handbook/2/classes.html).
+
+**Interview:** “Why can removing a listener fail?” Passing a fresh arrow or a fresh `.bind(this)` result gives a different function object. Store the original handler reference and use matching listener options. **ANGULAR BRIDGE:** ordinary component methods work when Angular invokes them as handlers; passing a method as a standalone callback still requires reasoning about its receiver.
+
+## 10. Arrays, transformations, sorting and keyed collections
+
+```ts
+interface Entry { readonly id: string; readonly result: number; }
+const entries: readonly Entry[] = [
+  { id: 'a', result: 5 }, { id: 'b', result: 12 }, { id: 'c', result: 3 },
+];
+const large = entries.filter(entry => entry.result >= 5);
+const labels = large.map(entry => `${entry.id}=${entry.result}`);
+const sum = large.reduce((total, entry) => total + entry.result, 0);
+const selected = entries.find(entry => entry.id === 'missing');
+const sorted = [...entries].sort((a, b) => a.result - b.result);
+const byId = new Map(entries.map(entry => [entry.id, entry]));
+const selectedIds = new Set(['a', 'a', 'b']);
+console.log(labels, sum); // ['a=5', 'b=12'], 17
+console.log(selected?.result ?? 'No selection'); // No selection
+console.log(sorted.map(entry => entry.result)); // [3, 5, 12]
+console.log(entries[0]?.id, byId.get('b')?.result, selectedIds.size); // a 12 2
+```
+
+`map` transforms, `filter` selects, `reduce` accumulates and `find` returns a match or `undefined`. Supply an initial accumulator so reducing an empty array is defined. `some` asks whether any item matches and `every` whether all match. `sort` mutates its receiver; copying first preserves the source. Without a numeric comparator, sorting compares string representations.
+
+**Interview:** “Why is stable record identity different from position?” Prepending changes positions without changing which entity a row represents. **ANGULAR BRIDGE:** Chapter 7 tracks history rows by ID. `Map` and `Set` are useful for keyed lookup and uniqueness; they do not automatically become JSON objects or arrays during serialization.
+
+## 11. The event loop, Promises, async/await and cancellation
+
+![Event-loop workflow: synchronous stack logs A and B, microtasks log P and Q, a later timer task logs T; rendering has separate browser opportunities](assets/infographics/00-event-loop.svg)
+
+JavaScript jobs run to completion. Browser APIs arrange later callbacks; they do not make a long synchronous loop yield. At a microtask checkpoint, queued microtasks are drained before another task. Painting occurs at browser rendering opportunities, not after every assignment. [Execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model).
+
+```js
+console.log('A');
+setTimeout(() => console.log('T'), 0);
+Promise.resolve().then(() => console.log('P'));
+queueMicrotask(() => console.log('Q'));
+console.log('B');
+// A B P Q T
+```
+
+A Promise represents eventual fulfillment or rejection. Its executor runs immediately; `.then` callbacks run asynchronously. An `async` function returns a Promise. `await` suspends that function's continuation while other work can proceed; it does not block the whole browser thread. [Promise guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises).
+
+```js
+async function demo() {
+  const [left, right] = await Promise.all([
+    Promise.resolve(2), Promise.resolve(3),
+  ]);
+  return left + right;
+}
+demo().then(value => console.log(value)); // 5
+console.log('started');                  // printed before 5
+```
+
+`Promise.all` rejects if one input rejects; it does not cancel the other operations. `Promise.allSettled` collects both fulfilled and rejected outcomes. An `async` callback in `forEach` is not awaited by `forEach`; use `for...of` with `await` for sequence, or `Promise.all(items.map(...))` for intentional overlap.
+
+This browser-only sketch needs a real same-origin endpoint. It is not called by the offline demo:
+
+```ts
+async function loadJson(url: string, signal: AbortSignal): Promise<unknown> {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data: unknown = await response.json();
+  return data;
+}
+const controller = new AbortController();
+// Consume with await inside try/catch; validate the unknown result.
+// await loadJson('/api/history', controller.signal);
+// controller.abort(); // Request cancellation when the owner stops needing it.
+```
+
+`fetch` does not reject merely because the HTTP status is 404; check `response.ok`. Abort is a transport signal, not proof that a server mutation was undone. A plain Promise has no generic cancel method. [Fetch behavior](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch).
+
+**Interview:** “Why can a zero-delay timer run after a Promise callback?” The queued callbacks belong to different scheduling categories. **ANGULAR BRIDGE:** Chapters 8–9 need lifetime and cleanup; the field guide extends this reasoning to RxJS concurrency. An Observable models subscription-based notifications, while a signal exposes a current value. Learning one does not remove the need to understand the others.
+
+## 12. Type inference, function contracts and strict null checks
+
+Let inference describe obvious local values; annotate public boundaries where the contract helps the reader. Use lowercase `string`, `number` and `boolean`. Array and function annotations describe permitted values, not conversions.
+
+```ts
+let display = '0'; // inferred string
+const digits: readonly string[] = ['0', '1', '2'];
+function format(value: number, precision = 2): string {
+  return value.toFixed(precision);
+}
+function selectedLabel(value: string | null): string {
+  if (value === null) return 'Nothing selected';
+  return value.toUpperCase();
+}
+console.log(format(5), selectedLabel(null), digits.length); // 5.00 Nothing selected 3
+// display = 5; // Expected compile error.
+```
+
+With `strictNullChecks`, nullable values require narrowing before unsafe use. A non-null assertion `value!` suppresses the checker; it inserts no runtime guard. `noUncheckedIndexedAccess` adds `undefined` to unchecked indexed reads and is a separate option from `strict`; this repo does not enable it globally. Guard potentially missing values anyway. [Everyday types](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html).
+
+**Interview:** “Why is `as number` different from `Number(value)`?” The assertion changes static information; the function performs a runtime conversion whose result still needs validation. **ANGULAR BRIDGE:** strict component inputs and nullable selections expose assumptions before a template fails.
+
+## 13. Interfaces, aliases, unions, intersections and literals
+
+```ts
+interface HistoryEntry {
+  readonly id: string;
+  readonly expression: string;
+  readonly result: number;
+  readonly note?: string;
+}
+type Operator = '+' | '-' | '*' | '/';
+type Identified = { readonly id: string };
+type TimedEntry = HistoryEntry & { readonly createdAt: number };
+const key = { id: 'plus', operator: '+' } as const;
+const entry = { id: 'a', expression: '2+3', result: 5 } satisfies HistoryEntry;
+console.log(key.operator, entry.result); // + 5
+```
+
+Interfaces describe object contracts and can be extended or declaration-merged. Type aliases also name unions, tuples and other compositions. An intersection combines requirements; incompatible fields can produce an impossible type. A union permits one of several alternatives. TypeScript largely checks structure, so compatible properties matter more than the declaration's name. [Object types](https://www.typescriptlang.org/docs/handbook/2/objects.html).
+
+`as const` preserves literal values and gives object properties/array elements readonly types. `satisfies` checks compatibility while preserving the expression's more specific inferred information. Neither validates external data or freezes objects at runtime. Literal inference still follows contextual typing rules.
+
+**Interview:** “Interface or type alias?” Choose based on the shape and extension needs, then show the actual public contract. **ANGULAR BRIDGE:** Chapter 2 models button configuration; Chapter 3 uses literal discriminants to define states and actions.
+
+## 14. unknown, any, narrowing and runtime validation
+
+![Trust-boundary workflow: JSON text parses to unknown, shape checks accept a typed entry or reject it, accepted data enters state](assets/infographics/00-trust-boundary.svg)
+
+`any` opts out of normal checking and can propagate unsafe assumptions. `unknown` accepts any incoming value but requires checks before use. Narrowing refines a type through conditions such as `typeof`, `instanceof`, property checks or a discriminant. A type predicate must be implemented correctly; the compiler trusts its claim. [Narrowing guide](https://www.typescriptlang.org/docs/handbook/2/narrowing.html).
+
+```ts
+interface Entry { readonly id: string; readonly result: number; }
+function isEntry(value: unknown): value is Entry {
+  return typeof value === 'object' && value !== null
+    && 'id' in value && typeof value.id === 'string'
+    && value.id.trim().length > 0
+    && 'result' in value && typeof value.result === 'number'
+    && Number.isFinite(value.result);
+}
+const incoming: unknown = JSON.parse('{"id":"a","result":5}');
+if (isEntry(incoming)) console.log(incoming.result + 1); // 6
+console.log(isEntry({ id: 'a', result: '5' })); // false
+```
+
+**SEE:** `untrusted text → parse with error handling → unknown → validate → typed domain value`. Malformed JSON can throw before shape validation. A real boundary may also need length limits, version checks, uniqueness and business rules. Section 18 combines parsing and validation.
+
+**Interview:** “What is wrong with `JSON.parse(text) as Entry[]`?” The assertion does not inspect the array, its elements or numeric bounds. **ANGULAR BRIDGE:** Chapter 9 restores storage through a decoder. A generic `http.get<Entry[]>()` is also a static expectation, not a payload schema validator.
+
+## 15. Discriminated unions, never and exhaustive decisions
+
+```ts
+type Action =
+  | { readonly kind: 'digit'; readonly value: string }
+  | { readonly kind: 'clear' };
+function assertNever(value: never): never {
+  throw new Error(`Unhandled action: ${JSON.stringify(value)}`);
+}
+function update(display: string, action: Action): string {
+  switch (action.kind) {
+    case 'digit': return display === '0' ? action.value : display + action.value;
+    case 'clear': return '0';
+    default: return assertNever(action);
+  }
+}
+console.log(update('0', { kind: 'digit', value: '7' })); // 7
+```
+
+The `kind` literal connects each branch to its permitted fields. Add `{ kind: 'backspace' }` to the union without adding a switch branch; the `assertNever` call should now fail compilation. `never` represents an impossible value; `void` describes an unused return value. This little updater assumes a validated digit string; the supplied lab checks that assumption.
+
+**Interview:** “Why not use independent `isLoading`, `hasError` and `hasData` booleans everywhere?” Some combinations may be invalid. A union such as `loading | ready(data) | error(message)` expresses allowed alternatives directly. **ANGULAR BRIDGE:** Chapter 3 makes editing, result and error transitions explicit.
+
+## 16. Generics, constraints, keyof and utility types
+
+Generics preserve relationships between types. A constrained type parameter states which operations are safe for every permitted input. It is stronger than returning `any` because callers keep the specific type relationship. [Generics](https://www.typescriptlang.org/docs/handbook/2/generics.html).
+
+```ts
+function first<T>(items: readonly T[]): T | undefined {
+  return items[0];
+}
+function readProperty<T, K extends keyof T>(value: T, key: K): T[K] {
+  return value[key];
+}
+interface Settings { theme: 'light' | 'dark'; limit: number; }
+type SettingsPatch = Partial<Settings>;
+type ThemeOnly = Pick<Settings, 'theme'>;
+type ThemeLabels = Record<Settings['theme'], string>;
+const labels: ThemeLabels = { light: 'Day', dark: 'Night' };
+const settings: Readonly<Settings> = { theme: 'light', limit: 20 };
+console.log(first([2, 3]), first([])); // 2 undefined
+console.log(readProperty(settings, 'limit'), labels.dark); // 20 Night
+// readProperty(settings, 'missing'); // Expected compile error.
+```
+
+`keyof` forms a union of property keys; `T[K]` selects the corresponding property type. `Partial<T>` makes properties optional, `Pick<T, K>` selects properties, `Omit<T, K>` removes named properties, `Readonly<T>` restricts writes, and `Record<K, V>` maps keys to a value type. These are static transformations, not object-copy operations. `Partial` and `Readonly` are shallow. [Utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html).
+
+**Interview:** “Why does `first` return `T | undefined`?” An empty input is valid, so its missing result belongs in the contract. **ANGULAR BRIDGE:** generic signal, input, output and HTTP APIs preserve types while runtime rules still need deliberate validation.
+
+## 17. Modules, decorators and the Angular vocabulary
+
+Modules expose selected values and types through `export`, and consumers name their dependencies through `import`. Type-only imports are erased. A runtime class can be a value; an interface cannot act as a runtime dependency-injection token. [Modules](https://www.typescriptlang.org/docs/handbook/2/modules.html).
+
+```ts
+// models.ts
+export interface Entry { readonly id: string; readonly result: number; }
+export const HISTORY_LIMIT = 20;
+```
+
+```ts
+// consumer.ts — lives beside models.ts
+import type { Entry } from './models';
+import { HISTORY_LIMIT } from './models';
+export const history: readonly Entry[] = [];
+console.log(HISTORY_LIMIT, history.length);
+```
+
+This Angular-only reading exercise runs inside the configured Angular project, not as a Node script:
+
+```ts
+import { Component, computed, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-language-bridge',
+  standalone: true,
+  template: `<button type="button" (click)="append('7')">7</button>
+             <output>{{ display() }} ({{ length() }} characters)</output>`,
+})
+export class LanguageBridge {
+  readonly display = signal('0');
+  readonly length = computed(() => this.display().length);
+  append(digit: string): void {
+    this.display.update(current => current === '0' ? digit : current + digit);
+  }
+}
+```
+
+| Syntax | Who owns it? | Explain it aloud |
+|---|---|---|
+| `import`, class, arrow, ternary, `this` | JavaScript | Module dependency, instance, callback and branch |
+| `string`, `: void`, `readonly` | TypeScript | Static contract and assignment restrictions |
+| `@Component(...)` | Angular metadata using decorator syntax | Compiler learns selector and template |
+| `signal`, `computed`, `.update` | Angular APIs | Writable source, derived value and published update |
+| `(click)`, `{{ ... }}` | Angular template syntax | Event binding and rendered expression |
+
+A decorator supplies metadata or behavior according to its implementation and compilation mode. This repo's Angular setup enables `experimentalDecorators`; do not assume a generic standard-decorator example can be substituted for Angular's configured model. A TypeScript import makes a symbol available to the file; Angular `imports` additionally establishes standalone template dependencies. [Component anatomy](https://angular.dev/guide/components).
+
+**Interview:** “Does `readonly display` prevent `.set()`?” It prevents assigning a different signal to the property; it does not prohibit calling the signal's methods. **VERIFY:** explain every line above before beginning Chapter 1.
+
+## 18. Worked language lab: a typed history boundary
+
+**Interview scenario:** “Restore calculator history from storage, reject invalid payloads, append immutably, and summarize the latest successful results.” This combines JSON, `unknown`, narrowing, unions, array methods, `readonly` and pure functions without Angular.
+
+**Workflow:** `stored string → safe parse → array check → every entry validated → ready / error → append new array → total`. The full code below is also [the runnable source](examples/prerequisites/lab.ts). Run its verification with `npm run check:prerequisites`.
+
+```ts
+// examples/prerequisites/lab.ts
+export interface Entry {
+  readonly id: string;
+  readonly result: number;
+}
+export type LoadState =
+  | { readonly kind: 'ready'; readonly entries: readonly Entry[] }
+  | { readonly kind: 'error'; readonly message: string };
+
+export function isEntry(value: unknown): value is Entry {
+  return typeof value === 'object' && value !== null
+    && 'id' in value && typeof value.id === 'string'
+    && value.id.trim().length > 0
+    && 'result' in value && typeof value.result === 'number'
+    && Number.isFinite(value.result);
+}
+
+export function loadHistory(text: string): LoadState {
+  let raw: unknown;
+  try { raw = JSON.parse(text); }
+  catch { return { kind: 'error', message: 'Invalid JSON' }; }
+  if (!Array.isArray(raw)) return { kind: 'error', message: 'Expected an array' };
+  const entries: readonly unknown[] = raw;
+  if (!entries.every(isEntry)) return { kind: 'error', message: 'Invalid entry' };
+  if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
+    return { kind: 'error', message: 'Duplicate ID' };
+  }
+  return {
+    kind: 'ready',
+    entries: entries.map(entry => ({ id: entry.id, result: entry.result })),
+  };
+}
+
+export function appendHistory(entries: readonly Entry[], entry: Entry): readonly Entry[] {
+  if (!isEntry(entry)) throw new Error('Invalid entry');
+  if (entries.some(item => item.id === entry.id)) throw new Error('Duplicate ID');
+  return [...entries, { id: entry.id, result: entry.result }];
+}
+
+export function total(entries: readonly Entry[]): number {
+  return entries.reduce((sum, entry) => sum + entry.result, 0);
+}
+```
+
+**Trace it:** `loadHistory('[{"id":"a","result":5}]')` gives a ready state. Narrow with `if (state.kind === 'ready')`; appending `{ id: 'b', result: 12 }` produces two entries totaling `17`, while the old array remains length one. Loading a string result, malformed JSON, duplicate ID, blank ID or non-finite number produces an error. Extra fields are discarded when accepted records are normalized.
+
+**Explain the trade-off:** this lab validates the small contract shown. Chapter 9 adds storage failures, versions, bounds and application policy. Existing array entries passed to `appendHistory` are assumed to be accepted domain values; its incoming entry is checked. Summing finite values can still overflow for extreme inputs, so a real domain should impose result and total bounds. Static `readonly` remains shallow.
+
+## 19. Interview rehearsal: predict, explain and repair
+
+Use a 20-second answer first, then a two-minute walkthrough. Open the answers after making a prediction.
+
+<details>
+<summary>1. Does const stop an object from changing?</summary>
+
+It stops rebinding. `const item = { count: 0 }; item.count++` is permitted. TypeScript readonly properties restrict checked writes; runtime freezing is separate and shallow by default. Demonstrate the distinction rather than calling all three “immutable.”
+
+</details>
+
+<details>
+<summary>2. Why is an outer spread insufficient for a nested update?</summary>
+
+Only the outer object is copied. Its nested reference still points to the original nested object. Copy the modified path and verify both that the old value is preserved and that the changed reference differs. Keep unchanged branches shared deliberately.
+
+</details>
+
+<details>
+<summary>3. What do the two closure counters print?</summary>
+
+The calls print `1 2 1`. The first two use one captured count binding; the third uses the second factory call's binding. If both counters unexpectedly share a value, look for state declared outside the factory.
+
+</details>
+
+<details>
+<summary>4. What runs first: a zero-delay timer or a resolved Promise handler?</summary>
+
+In the shown script, synchronous logs complete, Promise and queueMicrotask callbacks run in queued order at the checkpoint, and the timer executes in a later task. Zero delay does not make the timer interrupt the current script. Avoid generalizing this into a guarantee about exact paint timing.
+
+</details>
+
+<details>
+<summary>5. Does await freeze the page? Does Promise.all cancel siblings?</summary>
+
+Await suspends the async function's continuation while other work can run. A long synchronous computation still blocks its thread. Promise.all rejects when an input rejects; cancellation requires explicit producer support. Show a request's AbortSignal and explain its ownership.
+
+</details>
+
+<details>
+<summary>6. Why can a detached class method fail?</summary>
+
+Its receiver can be lost, so `this` is no longer the instance. Preserve the receiver with a wrapper, an appropriate arrow field or a stable bound function. Keep the same callback object if it will later be removed from an event target.
+
+</details>
+
+<details>
+<summary>7. Why choose unknown at a JSON boundary?</summary>
+
+It forces consumers to establish a usable shape. Parse errors, schema errors and business-rule failures are separate. Casting to an interface performs none of those checks. Show the accepted and rejected paths in the trust-boundary image.
+
+</details>
+
+<details>
+<summary>8. How does a discriminated union improve state modeling?</summary>
+
+The discriminant chooses a valid variant and exposes only that variant's fields. A ready state can require entries while an error requires a message. An exhaustive switch can make a newly added variant a compiler error until it is handled.
+
+</details>
+
+<details>
+<summary>9. What does a generic preserve that any loses?</summary>
+
+It preserves a relationship, such as the element type from input array to output element. `first<T>` returns `T | undefined`, acknowledging an empty array. `any` allows unchecked operations and loses the useful relationship.
+
+</details>
+
+<details>
+<summary>10. Is a TypeScript import enough to render a standalone Angular child?</summary>
+
+It makes the symbol available to the source file. The parent also needs that component in its Angular template dependencies. Language module visibility and Angular template scope solve different problems. Explain the same distinction for a pipe.
+
+</details>
+
+## 20. Debugging missions and readiness gate
+
+| Mission | Fault to reproduce | Evidence of repair |
+|---|---|---|
+| A zero preference disappears | Use `limit || 20` with zero | `??` preserves zero while replacing nullish values |
+| “Copied” settings mutate the original | Spread outer state, then mutate nested theme | Copy changed path; original theme stays light |
+| History jumps order unexpectedly | Sort the original array in place | Sort a copy; original order is preserved |
+| A JSON record breaks arithmetic | Assert a string result is a number | Runtime guard rejects it before publishing state |
+| A callback loses its receiver | Detach `keypad.press` | Stable wrapper/binding increments the actual instance |
+| A new action is silently ignored | Add an unhandled union variant | Exhaustive check fails compilation until implemented |
+
+Before Chapter 1, complete these without notes:
+
+- Predict the equality, shallow-copy, closure and event-loop outputs.
+- Write a pure function with typed inputs, a return type and a failure policy.
+- Explain `map`, `filter`, `reduce`, `find`, `sort`, rest and spread with one example each.
+- Distinguish an object reference, a new object, a readonly type and runtime validation.
+- Handle an empty array, malformed JSON, invalid entry and duplicate ID in the language lab.
+- Explain a generic, discriminated union, type-only import, decorator and class callback.
+- Read the Angular bridge component aloud, identifying language and framework features.
+
+**VERIFY:** `npm run check:prerequisites` checks the supplied lab, its negative cases and the chapter/source match. The remaining experiments are guided practice; not every independent snippet is part of that executable lab.
+
+## 21. Carry the foundations into the Angular chapters
+
+| Language foundation | Next Angular use |
+|---|---|
+| Modules, classes, decorators | [01 · Components and bootstrap](chapters/01-components.md) |
+| Closures, equality, immutable arrays | [02 · Templates and signals](chapters/02-templates-signals.md) |
+| Functions, discriminated unions, never | [03 · State and arithmetic](chapters/03-state-and-engine.md) |
+| Object contracts, callback types | [04 · Inputs and outputs](chapters/04-component-communication.md) |
+| Pure derivation and ownership | [05 · Display and data flow](chapters/05-display-data-flow.md) |
+| Runtime class/token identity | [06 · Services and DI](chapters/06-services-di.md) |
+| Array transforms and stable IDs | [07 · History and pipes](chapters/07-history-pipes.md) |
+| Events, this, closures and cleanup | [08 · Directives and lifecycle](chapters/08-directives-lifecycle.md) |
+| unknown, JSON and validation | [09 · Persistence](chapters/09-persistence.md) |
+| Composition and public contracts | [10 · Component architecture](chapters/10-component-architecture.md) |
+| Event loop, reference equality, measured work | [11 · Performance](chapters/11-performance.md) |
+| Pure functions and failure cases | [12 · Testing and refactoring](chapters/12-testing-refactoring.md) |
+
+Continue with [Chapter 1](chapters/01-components.md). See the [four-book roadmap](series-roadmap.md) for how this repository fits into Web Frontend Fundamentals. The language examples target the repository's pinned TypeScript baseline; they do not require upgrading to the newest release. Reference review: **December 12, 2026**.
 
 
 ---
@@ -260,6 +1068,24 @@ A TypeScript class may be valid while its template accesses a nonexistent proper
 **Victory checkpoint:** explain AOT versus SSR, recreate the missing-import failure, and point to the host and the component instance in your tools. You have moved from assembling tags to understanding a runtime boundary.
 
 **Further reading:** [AOT compilation](https://angular.dev/tools/cli/aot-compiler), [template checking](https://angular.dev/tools/cli/template-typecheck), [NgModules](https://angular.dev/guide/ngmodules/overview).
+
+## Worked interview walkthrough
+
+**Interviewer:** Why does a component class not appear just because it was imported?
+
+**20-second answer:** The parent must make the standalone child available to its template, and bootstrap must create the application root.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the bootstrap image at the start of this chapter: document, main, root instance, view tree. |
+| **TRACE** | `main.ts -> bootstrapApplication -> App instance -> parent template -> child view` |
+| **EXAMPLE** | Import Calculator into app.ts, add it to the parent component imports, then render `<app-calculator />`. |
+| **TRAP** | A source import alone leaves the child outside Angular template scope. |
+| **VERIFY** | Build with strict templates; confirm the numeric display appears and a click updates it. |
+
+**Language bridge:** Connect JavaScript modules, classes and decorator metadata from Chapter 00 to the two distinct scopes: source symbols and template dependencies. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
 
 
 ---
@@ -604,6 +1430,24 @@ The index identifies a position. When rows move, a view's local state or focus m
 
 **Boss challenge:** make two conditional computed branches, draw which dependencies are active in each, then prove your prediction with a temporary execution counter. Remove instrumentation when done.
 
+## Worked interview walkthrough
+
+**Interviewer:** Why did expression.set change nothing in a computed caption?
+
+**20-second answer:** A computed tracks the signals read in its current branch; a signal outside that branch is not currently a dependency.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Follow the reactive-graph image: a source reaches only its consumers. |
+| **TRACE** | `detailed=false -> caption reads detailed only -> expression changes -> cached caption remains` |
+| **EXAMPLE** | The workshop prints Calculator with runs=1, then still runs=1 after expression changes; enabling detailed produces the new expression with runs=2. |
+| **TRAP** | Adding an effect to copy expression into another writable caption duplicates state. |
+| **VERIFY** | Predict the counter values, run the supplied experiment, then remove instrumentation. |
+
+**Language bridge:** Explain closure reads and Object.is equality before explaining Angular dependency tracking. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
+
 
 ---
 
@@ -915,6 +1759,24 @@ Only if it acquired a real dependency or policy requiring substitution. Pure fun
 
 **Victory checkpoint:** defend each state transition, explain precision policy, and propose three adversarial parser inputs before looking at the tests.
 
+## Worked interview walkthrough
+
+**Interviewer:** How would you evaluate 2+3*4 without eval and recover from division by zero?
+
+**20-second answer:** Tokenize a restricted grammar, respect operator precedence, and express valid and failed evaluation as explicit state transitions.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the state-machine image: editing leads to result or error. |
+| **TRACE** | `2+3*4 -> tokens -> multiplication first -> addition -> result 14 -> new digit starts editing` |
+| **EXAMPLE** | Enter 2+3*4= for 14. Then enter 1/0= for an error; entering 7 should recover into a fresh expression. |
+| **TRAP** | Executing the input as JavaScript accepts a much broader language than arithmetic. |
+| **VERIFY** | Check precedence, rejected tokens, zero division, and the digit-after-error transition at pure function boundaries. |
+
+**Language bridge:** Use the Chapter 00 discriminated-union and exhaustive-switch vocabulary to explain state invariants. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
+
 
 ---
 
@@ -1073,6 +1935,24 @@ When it must participate as a form control with value, touched and disabled sema
 </details>
 
 **Boss challenge:** write the key's API documentation in five sentences. If you need to explain the calculator's parser to use it, the boundary is too coupled.
+
+## Worked interview walkthrough
+
+**Interviewer:** How can the same key component serve multiple calculator screens?
+
+**20-second answer:** Keep rendering configuration in inputs and report activation intent through a typed output; let the feature decide the action.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Follow the contracts image: configuration goes to the child; intent returns to the parent. |
+| **TRACE** | `parent config -> child input -> native button click -> pressed output -> parent dispatch` |
+| **EXAMPLE** | Supply the add-key definition. Activating it emits that key once; the parent maps it to an operator action. |
+| **TRAP** | Injecting the calculator store into every reusable key couples presentation to one feature. |
+| **VERIFY** | Use a host to assert the emitted payload; confirm disabled keys emit nothing. |
+
+**Language bridge:** Explain the object contract and callback payload before discussing Angular input/output APIs. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
 
 
 ---
@@ -1239,6 +2119,24 @@ When cross-feature coordination, event traceability, effects orchestration or te
 </details>
 
 **Victory checkpoint:** pick five fields from your calculator, name their owner and lifetime, and explain what would happen if that owner were destroyed.
+
+## Worked interview walkthrough
+
+**Interviewer:** Where should character count and display font size live?
+
+**20-second answer:** Keep expression state with its authoritative owner and derive presentation values from the display input.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the ownership image: feature state, display presentation and key activation have separate owners. |
+| **TRACE** | `feature expression -> display input -> derived length/font size -> rendered output` |
+| **EXAMPLE** | Changing 0 to 123456789 changes the derived count from 1 to 9; it should not require updating a second writable count. |
+| **TRAP** | A child that echoes every input back as a state update can create a feedback loop. |
+| **VERIFY** | Change the input once and confirm output text, derived count and sizing agree without a second command. |
+
+**Language bridge:** Relate pure functions and derived values to a single authoritative state source. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
 
 
 ---
@@ -1412,6 +2310,24 @@ First revisit responsibilities and dependency direction. Extract a shared capabi
 </details>
 
 **Boss challenge:** draw three component hosts and their providers, predict which consumers share a store, then validate reference equality in a fixture.
+
+## Worked interview walkthrough
+
+**Interviewer:** Why do two calculator instances unexpectedly share their expression?
+
+**20-second answer:** The provider scope determines which consumers receive the same service instance.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the injector-tree image: each component provider owns a distinct store. |
+| **TRACE** | `calculator A provider -> store A; calculator B provider -> store B` |
+| **EXAMPLE** | Provide CalculatorStore on each feature component. Enter 7 in A; B should retain 0. Move provision to the shared root to observe shared identity. |
+| **TRAP** | Two independent stores can still collide if both persist to the same external storage key. |
+| **VERIFY** | Assert instance identity and state isolation separately; investigate persistence as another boundary. |
+
+**Language bridge:** A class is a runtime value. An interface is erased, so use an appropriate runtime token for an abstract dependency. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
 
 
 ---
@@ -1624,6 +2540,24 @@ No. It runs when its binding's input arguments change. Its reuse is local to the
 
 **Boss challenge:** test insertion, deletion and reordering while a history row is focused. Write down both the retained node identity and the displayed record; verifying only the row count misses the bug.
 
+## Worked interview walkthrough
+
+**Interviewer:** Why does focus appear to jump to the wrong history record after prepending?
+
+**20-second answer:** Tracking by position can associate a reused row with a different record. Track stable record identity for changing lists.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | In the identity image, records 12 and 11 move but keep their IDs. |
+| **TRACE** | `new calculation -> new array -> prepend id 13 -> match old rows by id -> preserve row identity` |
+| **EXAMPLE** | Start with records 12 and 11, focus 12, then prepend 13. The row for 12 should retain its association even though its position changes. |
+| **TRAP** | A numeric array index is not a stable entity identifier when order changes. |
+| **VERIFY** | Compare rendered identity/focus before and after prepend; confirm a pure pipe receives changed inputs when its result must change. |
+
+**Language bridge:** Connect immutable array transforms, reference identity and stable IDs from Chapter 00. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
+
 
 ---
 
@@ -1810,6 +2744,24 @@ It breaks text editing, shortcuts, native control activation and assistive workf
 </details>
 
 **Victory checkpoint:** remove the calculator with `@if`, prove its temporary resource stops, recreate it, and verify exactly one intended event handler responds.
+
+## Worked interview walkthrough
+
+**Interviewer:** How do you prevent keyboard callbacks from outliving a calculator?
+
+**20-second answer:** Give every listener or subscription an owner and release it when that owner is destroyed.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Read the lifecycle image from construction through active work to destruction. |
+| **TRACE** | `create owner -> register handler -> process eligible key -> destroy owner -> release resource` |
+| **EXAMPLE** | Mount the calculator, type 7*8= for 56, unmount it, then trigger keyboard activity and confirm no feature callback remains active. |
+| **TRAP** | Passing a new arrow or a fresh bound function to removeEventListener does not remove the original handler. |
+| **VERIFY** | Repeat mount/unmount; assert one activation per native Enter or Space and no interception inside an editable field. |
+
+**Language bridge:** Explain lexical capture, callback identity and this before choosing a teardown API. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
 
 
 ---
@@ -2015,6 +2967,24 @@ No. A quota or permission problem may be permanent. Bound retries where useful, 
 
 **Boss challenge:** inject a port whose `read` and `write` throw. The calculator must still produce `2+3=5`, and the user must receive understandable feedback.
 
+## Worked interview walkthrough
+
+**Interviewer:** How do you restore history without trusting storage or overwriting it too early?
+
+**20-second answer:** Read through a boundary, parse and validate, restore accepted state, then begin deliberate persistence.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the persistence image: read, validate, restore, save. |
+| **TRACE** | `stored text -> parse unknown -> version/shape/bounds checks -> restore -> save relevant changes` |
+| **EXAMPLE** | Valid saved history survives reload. A string result where a number is required falls back safely and must not become a trusted entry. |
+| **TRAP** | An effect that saves defaults before restoration can overwrite the saved history. |
+| **VERIFY** | Check malformed JSON, invalid schema, unavailable storage and restore-before-save ordering. |
+
+**Language bridge:** Reuse the Chapter 00 language lab, then explain the additional version, bound and storage-failure policies. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
+
 
 ---
 
@@ -2194,6 +3164,24 @@ Usually prefer composition for layout and host behaviors. A base class can be re
 
 **See the responsive composition:** the [real mobile capture](assets/screenshots/calculator-mobile.png) stacks the companion's calculator, custom state inspector and history. Its shell is separate from this chapter's projection lab. Try the same narrow viewport on your own panel without changing its data contracts.
 
+## Worked interview walkthrough
+
+**Interviewer:** Does projecting a button into a panel transfer its bindings to the panel?
+
+**20-second answer:** The caller retains declaration ownership; the panel controls where content is placed within its layout.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the composition image to separate caller template from panel view. |
+| **TRACE** | `caller declares button -> panel projects content -> user clicks -> caller binding executes` |
+| **EXAMPLE** | Project an action button whose click increments caller-owned state. Changing panel layout should not move authority over that state. |
+| **TRAP** | Putting ng-content inside a conditional is not a general guarantee of lazy projected-content construction. |
+| **VERIFY** | Observe caller state after a projected click; use a template outlet experiment when creation itself must be conditional. |
+
+**Language bridge:** Connect composition and explicit public contracts to Angular view/content boundaries. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
+
 
 ---
 
@@ -2323,6 +3311,24 @@ Not for a bounded 256-character expression without evidence of a bottleneck. Wor
 **Victory checkpoint:** show one actual trace and explain what it proves and what it does not. The screenshot gallery contains real demo captures, not invented timing results.
 
 **Further reading:** [deferred loading](https://angular.dev/guide/templates/defer), [lazy route loading](https://angular.dev/guide/routing/define-routes), [Web Workers](https://angular.dev/ecosystem/web-workers).
+
+## Worked interview walkthrough
+
+**Interviewer:** Why can state change without an immediately visible frame?
+
+**20-second answer:** State mutation, framework notification, checking, DOM writes and browser painting are distinct stages.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Follow the rendering-pipeline image rather than treating a write as a paint. |
+| **TRACE** | `signal write -> notify consumer -> schedule work -> check bindings -> update DOM -> browser frame` |
+| **EXAMPLE** | Update a signal consumed by an OnPush template; contrast it with a plain field changed in a timer without a relevant framework notification. |
+| **TRAP** | A console log from a template method proves execution, not a DOM mutation or a measured performance gain. |
+| **VERIFY** | Check the visible outcome, then profile framework work and browser layout/paint separately against a baseline. |
+
+**Language bridge:** Use event-loop reasoning from Chapter 00, and distinguish scheduling from expensive synchronous computation. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
 
 
 ---
@@ -2647,6 +3653,24 @@ Clarify product requirements and constraints first. Propose feature boundaries, 
 </details>
 
 **Final boss:** take the timed mock interview in the field guide. For every answer, give a mechanism, a calculator example, a trade-off and a way to verify it. Being able to investigate an unfamiliar question is part of readiness.
+
+## Worked interview walkthrough
+
+**Interviewer:** Which tests would catch a broken calculator without making every test a browser journey?
+
+**20-second answer:** Put detailed arithmetic and transition cases in pure tests, collaboration at component/service boundaries, and critical native interactions in browser checks.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the testing image: pure base, collaboration middle, selected browser flows. |
+| **TRACE** | `risk -> smallest real boundary -> action/input -> observable assertion -> intentional fault detected` |
+| **EXAMPLE** | A pure test checks 2+3*4=14; an integration test checks a valid calculation creates history; a browser check validates native Enter activates once. |
+| **TRAP** | Mocking the actual reducer can make a test pass while the real calculation is broken. |
+| **VERIFY** | Temporarily introduce a believable fault locally, confirm the relevant assertion fails, then restore it and run the suite. |
+
+**Language bridge:** Explain pure functions, typed boundary data and deterministic inputs before choosing a test tool. Revisit [Chapter 00](chapters/00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
 
 
 ---
@@ -2984,6 +4008,14 @@ Score each answer **0** (cannot explain), **1** (definition only), **2** (mechan
 
 These are **real browser screenshots** of the included Angular Signal Lab, captured automatically with Playwright. The shell is an instrumented teaching companion; its calculator logic and component contracts come from the chapter examples. They are not screenshots of Angular DevTools, invented benchmark results or generated UI illustrations.
 
+## Book 1 prerequisites in the reader
+
+![Real offline reader showing Chapter 00, language foundations and its learning workflow image](assets/screenshots/reader-prerequisites.png)
+
+**Look for:** Chapter 00 before the Angular milestones, the four-book roadmap in navigation, and a labeled visual route from JavaScript through TypeScript into Angular. The book contains 13 chapters and 21 diagrams. The diagram itself is an authored SVG; this image is a browser capture of its placement in the reader.
+
+**Try it:** open Chapter 00, predict the closure or event-loop output, then use “Open answers” to rehearse. Mark the prerequisite complete; progress includes it alongside the twelve Angular chapters.
+
 ## 1. A calculation, a graph, a little aha
 
 ![Real Angular demo in light mode showing result 56, the derived character count, and calculation history](assets/screenshots/calculator-light.png)
@@ -3033,7 +4065,7 @@ For the editable diagram sources and conceptual artwork prompt, see [visual cred
 
 # Verification record
 
-Review date: **December 11, 2026**. Target: Angular **21.2.27**, standalone, strict TypeScript, strict templates and zoneless scheduling. The lockfile records exact build-tool and test dependencies.
+Review date: **December 12, 2026**. Book: **Web Frontend Fundamentals, Book 1**. Target: Angular **21.2.27**, standalone, strict TypeScript, strict templates and zoneless scheduling. The lockfile records exact build-tool and test dependencies.
 
 ## What the executable companion covers
 
@@ -3045,11 +4077,12 @@ A comparison against the original Git revision confirmed that all **35 original 
 
 | Check | Executed result |
 |---|---|
-| `npm run build:book` | Built 17 offline reader pages and the combined Markdown book |
-| `npm run check:book` | Passed 18 Markdown files, 98 local links/images, all reader anchors and visual metadata |
+| `npm run build:book` | Built 19 offline reader pages and two identical combined Markdown filenames |
+| `npm run check:book` | Passed 21 Markdown files, local links/images, all reader anchors, 13 chapters, 46 expandable answers and 21 visual maps |
+| `npm run check:prerequisites` | **19 checks passed**; 8 authored JavaScript examples executed; 13 TypeScript examples checked with strict compilation; standalone language lab compiled and exercised |
 | `npm run build:demo` | Angular AOT build passed with strict TypeScript and template checks |
 | `npm run test:demo` | **60 tests passed** in 2 test files |
-| `npm run capture` | **24 browser checks passed**, no uncaught JavaScript errors, 5 real screenshots captured |
+| `npm run capture` | **37 browser checks passed**, no uncaught JavaScript errors, 6 published screenshots plus mobile review captures |
 
 The executed environment used Node.js 24.14.0, TypeScript 5.9.3, Angular core/compiler 21.2.27, Angular CLI/build 21.2.33 and Vitest 4.1.12 on Windows. Browser automation used Playwright Chromium. The browser clock was fixed at December 11, 2026, 6:00 p.m. in Indianapolis for screenshots.
 
@@ -3057,10 +4090,20 @@ Browser checks exercised keypad precedence, host keyboard actions, native Enter/
 
 Visual review inspected the generated cover, desktop reader, calculator states and mobile layout. The infographics are editable SVGs and can be opened at full size from the reader. External reference pages were reviewed using official Angular, RxJS/maintainer source, TypeScript, browser and OWASP documentation.
 
+## Book 1 prerequisite and series revision
+
+Chapter 00 supplies 21 learning sections, six labeled language diagrams, ten expandable interview answers and a runnable plain TypeScript history lab. The twelve existing Angular chapters retain their incremental code and each adds a worked interview walkthrough with a concrete example, workflow, trap and verification step. The series roadmap identifies this repository as the included first book and labels the other three books as planned.
+
+The prerequisite checker compares the printed lab against `examples/prerequisites/lab.ts`, compiles it with strict checking and `noUncheckedIndexedAccess`, and checks malformed JSON, shape failures, non-finite values, duplicate IDs, empty history, immutable append and summary results. It separately type-checks the independent TypeScript snippets and paired module files. It executes all eight JavaScript prediction blocks and asserts closure output, microtask/timer ordering and asynchronous continuation ordering.
+
+The additional browser checks cover the Chapter 00 entry route, ten-answer control, cross-chapter links, series availability wording, prerequisite completion alongside existing chapter progress, mobile overflow and all six offline language diagrams. Desktop and mobile prerequisite screenshots were inspected. Mobile captures wait for the chapter menu's closing animation to finish.
+
+`Web-Frontend-Fundamentals-Book-1.md` is the new combined-book filename; `Angular-Mastery-Project-1.md` is generated with identical content for compatibility. Original reader routes `chapter-01` through `chapter-12` and existing local progress keys are preserved; Chapter 00 extends progress to thirteen chapters.
+
 ## Boundaries of the evidence
 
 The demo tests exercise parser results, state transitions, storage validation, keyboard mapping, provider isolation and real component collaboration. Browser checks cover real keyboard defaults, filter input, persistence, light/dark state, narrow layouts and reader controls. They do not establish screen-reader compatibility, every browser/device, backend correctness or performance gains.
 
-Chapter 10 query/projection variations, lifecycle experiments and field-guide HTTP/router/forms/SSR sketches are independent learning examples. Their complete application flows have not been executed as part of the screenshot companion. The original Chapter 12 sample suite is instructional; the included executable suite is in the demo source. Use the chapter labs and acceptance matrices when assembling your own full application.
+Chapter 00's HTML/DOM example and Angular bridge component are reading exercises; the endpoint-dependent fetch sketch is type-checked but not sent to a server. The language lab and eight JavaScript prediction blocks are executed; compilation of other snippets establishes static compatibility, not every runtime outcome. Chapter 10 query/projection variations, lifecycle experiments and field-guide HTTP/router/forms/SSR sketches are independent learning examples. Their complete application flows have not been executed as part of the screenshot companion. The original Chapter 12 sample suite is instructional; the included executable suite is in the demo source. Use the chapter labs and acceptance matrices when assembling your own full application.
 
 The book's external source links point primarily to Angular, RxJS and TypeScript documentation. Documentation can change; the executable baseline is pinned. Compare your installed version before adopting a newer API or default.

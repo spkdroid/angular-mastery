@@ -173,3 +173,21 @@ Usually prefer composition for layout and host behaviors. A base class can be re
 **Boss challenge:** build the same panel with two unrelated bodies. If either body requires changes to panel internals, revisit the composition API.
 
 **See the responsive composition:** the [real mobile capture](../assets/screenshots/calculator-mobile.png) stacks the companion's calculator, custom state inspector and history. Its shell is separate from this chapter's projection lab. Try the same narrow viewport on your own panel without changing its data contracts.
+
+## Worked interview walkthrough
+
+**Interviewer:** Does projecting a button into a panel transfer its bindings to the panel?
+
+**20-second answer:** The caller retains declaration ownership; the panel controls where content is placed within its layout.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the composition image to separate caller template from panel view. |
+| **TRACE** | `caller declares button -> panel projects content -> user clicks -> caller binding executes` |
+| **EXAMPLE** | Project an action button whose click increments caller-owned state. Changing panel layout should not move authority over that state. |
+| **TRAP** | Putting ng-content inside a conditional is not a general guarantee of lazy projected-content construction. |
+| **VERIFY** | Observe caller state after a projected click; use a template outlet experiment when creation itself must be conditional. |
+
+**Language bridge:** Connect composition and explicit public contracts to Angular view/content boundaries. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

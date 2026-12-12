@@ -7,7 +7,7 @@ const box = (x,y,w,h,title,lines=[],c=0) => `<rect x="${x}" y="${y}" width="${w}
 const arrow = (x1,y1,x2,y2,label='') => `<path d="M${x1},${y1} L${x2},${y2}" stroke="#836497" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>${label?text(Math.min(x1,x2)+8,Math.min(y1,y2)-10,label,15,600):''}`;
 const note = s => `<rect x="40" y="456" width="1120" height="62" rx="14" fill="#34213f"/>${text(62,493,s,19,600,'#fffaf2')}`;
 function save(id,title,sub,body,description) {
-  writeFileSync(`assets/infographics/${id}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 550" role="img" aria-labelledby="title desc"><title id="title">${esc(title)}</title><desc id="desc">${esc(description)}</desc><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#836497" stroke-width="1.4"/></marker></defs><rect width="1200" height="550" rx="24" fill="#fffaf2"/><g font-family="Segoe UI,Arial,sans-serif">${text(40,45,'ANGULAR MASTERY / VISUAL FIELD NOTES',13,750,'#a23d66')}${text(40,89,title,32,800)}${text(40,122,sub,18,500,'#716079')}${body}</g></svg>`);
+  writeFileSync(`assets/infographics/${id}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 550" role="img" aria-labelledby="title desc"><title id="title">${esc(title)}</title><desc id="desc">${esc(description)}</desc><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#836497" stroke-width="1.4"/></marker></defs><rect width="1200" height="550" rx="24" fill="#fffaf2"/><g font-family="Segoe UI,Arial,sans-serif">${text(40,45,'WEB FRONTEND FUNDAMENTALS / BOOK 1',13,750,'#a23d66')}${text(40,89,title,32,800)}${text(40,122,sub,18,500,'#716079')}${body}</g></svg>`);
 }
 save('01-bootstrap','From document to living application','Compilation happens before this runtime path in the AOT build.',
   box(40,205,250,145,'01 / Browser',['Loads the document','and application scripts'],0)+arrow(300,278,325,278)+
@@ -101,4 +101,54 @@ save('14-rendering','Rendering answers: where, when and what is reused?','Choose
   box(810,180,350,225,'HYDRATION',['Reuse server DOM','Connect Angular runtime','Initial structure must match'],3)+
   note('SSR is not AOT. Browser-safe code is not automatically hydration-consistent code.'),
   'CSR builds the view in a browser. SSR renders request HTML, prerendering builds HTML ahead of time, and hydration reuses server DOM.');
-console.log('Created 14 accessible SVG infographics.');
+save('00-learning-path','Before Angular: learn the language','SEE → PREDICT → RUN → EXPLAIN → VERIFY',
+  box(40,185,250,215,'01 / VALUES',['Scope + equality','References + copies','Arrays + functions'],0)+arrow(300,290,325,290)+
+  box(335,185,250,215,'02 / BEHAVIOR',['Closures + this','Events + callbacks','Promises + async'],1)+arrow(595,290,620,290)+
+  box(630,185,250,215,'03 / CONTRACTS',['Types + unions','Generics + narrowing','Runtime validation'],2)+arrow(890,290,915,290)+
+  box(925,185,235,215,'04 / ANGULAR',['Components','Signals + templates','Services + tests'],3)+
+  note('Predict one example, explain one failure, then carry the mechanism into a component.'),
+  'Learn values and references, then functions and asynchronous behavior, then TypeScript contracts, before applying them to Angular.');
+save('00-build-runtime','Checks happen before runtime','Type annotations do not validate a network response.',
+  box(40,190,250,185,'01 / SOURCE',['TypeScript files','Types + class logic','Angular metadata'],0)+arrow(300,280,325,280)+
+  box(335,190,250,185,'02 / BUILD',['Static type checks','Template compilation','Emit + bundle JS'],1)+arrow(595,280,620,280)+
+  box(630,190,250,185,'03 / BROWSER',['Executes JavaScript','DOM + event APIs','No TS interfaces'],2)+arrow(890,280,915,280)+
+  box(925,190,235,185,'04 / VIEW',['Angular runtime','State to bindings','DOM updates'],3)+
+  note('External JSON enters at runtime. Validate its shape before trusting the declared domain type.'),
+  'Source passes through type checking and Angular compilation into JavaScript. The browser executes it and Angular manages views. Types do not survive as validators.');
+save('00-reference-copy','A new outer object can share nested data','Read the arrows: identity is about which object a reference reaches.',
+  box(40,175,350,105,'original / alias',['Same outer object'],0)+arrow(400,225,535,225)+
+  box(550,175,340,105,'settings object A',['theme: light'],1)+
+  box(40,315,350,105,'shallow = { ...original }',['New outer; settings shared'],2)+
+  `<path d="M390,365 L475,365 L475,255 L540,255" stroke="#836497" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>`+
+  box(810,315,350,105,'Copy changed path',['New settings B: dark'],3)+
+  note('Safe nested update: { ...original, settings: { ...original.settings, theme: "dark" } }'),
+  'Original and alias share an outer object. A shallow spread creates another outer object but still points to settings A. Copying the changed path creates separate settings B.');
+save('00-closures','A closure keeps access to a binding','Each factory call creates its own lexical environment.',
+  box(40,180,300,110,'createCounter() / A',['count A starts at 0'],0)+arrow(350,235,420,235)+
+  box(430,180,350,110,'first callback',['Reads and updates count A'],1)+arrow(790,235,850,235)+
+  box(860,180,300,110,'first(), first()',['Returns 1, then 2'],2)+
+  box(40,325,300,100,'createCounter() / B',['count B starts at 0'],3)+arrow(350,375,850,375,'Independent binding')+
+  box(860,325,300,100,'second()',['Returns 1'],4)+
+  note('A captured binding can change. A closure is not an automatic snapshot of its earlier value.'),
+  'Factory A creates count A and a callback returning 1 then 2. Factory B creates count B and a separate callback returning 1.');
+save('00-event-loop','Predict the scheduling order','For the example in Chapter 00: A → B → P → Q → T.',
+  box(40,190,350,215,'01 / CURRENT TASK',['Run synchronous stack','Log A; register timer','Queue P; queue Q; log B'],0)+arrow(400,290,415,290)+
+  box(425,190,350,215,'02 / MICROTASKS',['Stack has completed','Drain queued callbacks','Log P, then Q'],1)+arrow(785,290,800,290)+
+  box(810,190,350,215,'03 / LATER TASK',['Timer becomes eligible','Callback logs T','Delay is not an interrupt'],2)+
+  note('Browser rendering has separate opportunities. This diagram does not promise a paint per callback.'),
+  'The script logs A and B synchronously. At the checkpoint, Promise P and queued microtask Q run in order. A later timer task logs T. Paint timing is separate.');
+save('00-trust-boundary','From unknown data to a trusted contract','Accept and reject are explicit branches in the workflow.',
+  box(40,185,250,175,'01 / TEXT',['Storage or HTTP','May be malformed','Parse with try/catch'],0)+arrow(300,265,325,265)+
+  box(335,185,250,175,'02 / UNKNOWN',['Check array or object','Inspect actual fields','No blind assertion'],1)+arrow(595,265,620,265)+
+  box(630,185,250,175,'03 / RULES',['Nonempty string ID','Finite numeric result','Unique record IDs'],2)+arrow(890,265,915,265)+
+  box(925,185,235,175,'04 / OUTCOME',['Accepted → ready','Rejected → error','Publish deliberately'],3)+
+  note('An interface describes a contract. A runtime guard checks whether an incoming value meets it.'),
+  'Parse untrusted text, treat the result as unknown, validate shape and rules, then publish ready data or an error.');
+save('series-roadmap','Web Frontend Fundamentals','Four books, one progression. This repository contains Book 1.',
+  box(40,175,250,230,'01 / FOUNDATIONS',['JavaScript + TypeScript','Angular calculator','Contracts + tests','AVAILABLE HERE'],0)+arrow(300,290,325,290)+
+  box(335,175,250,230,'02 / CONNECTED',['Task management','Routing + forms + HTTP','Async user journeys','PLANNED'],1)+arrow(595,290,620,290)+
+  box(630,175,250,230,'03 / REACTIVE',['Financial dashboard','Streams + caching','Measured performance','PLANNED'],2)+arrow(890,290,915,290)+
+  box(925,175,235,230,'04 / PRODUCTION',['Identity portal','Security + SSR','Delivery + operations','PLANNED'],3)+
+  note('Shared learning loop: see a visual → run an example → trace the workflow → explain → verify.'),
+  'Book 1 covers language and Angular foundations in this repository. Planned Books 2, 3 and 4 cover connected applications, reactive dashboards and production identity systems.');
+console.log('Created 21 accessible SVG infographics.');

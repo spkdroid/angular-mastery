@@ -1,4 +1,8 @@
-# Angular Mastery — The Illustrated Interview Edition
+# Web Frontend Fundamentals — Book 1
+
+## JavaScript, TypeScript and Angular Foundations
+
+**Part 1 of a planned four-book series · The illustrated interview edition**
 
 ![A cheerful workshop assembling a calculator from colorful component blocks](assets/images/angular-workshop.png)
 
@@ -6,22 +10,31 @@
 
 Open **[the illustrated reader](index.html)** in your browser. It works offline, with chapter search, syntax highlighting, expandable interview answers, light/dark themes, a local progress checklist and print support. No install is needed for reading. Keep this folder together so the images resolve.
 
-Prefer Markdown? Start with [Chapter 1](chapters/01-components.md), use [the combined book](Angular-Mastery-Project-1.md), or jump to [the 50-question interview field guide](interview-field-guide.md).
+Prefer Markdown? Start with [Chapter 00: JavaScript and TypeScript prerequisites](chapters/00-javascript-typescript-prerequisites.md), read [the combined fundamentals book](Web-Frontend-Fundamentals-Book-1.md), or jump to [the 50-question interview field guide](interview-field-guide.md). The [four-book roadmap](series-roadmap.md) explains this repository's place in the series. The original [combined-book filename](Angular-Mastery-Project-1.md) remains available.
 
 <!-- reader-body -->
 
+## One fundamentals book, first in a four-book series
+
+This repository is **Book 1: JavaScript, TypeScript and Angular Foundations** in **Web Frontend Fundamentals**. It combines a detailed language prerequisite chapter with the twelve Angular calculator milestones. Three more books are planned around connected applications, reactive dashboards and production identity systems. Read the [series roadmap](series-roadmap.md) for the scope and availability of each book.
+
+**Start here:** [Chapter 00](chapters/00-javascript-typescript-prerequisites.md) covers browser basics, JavaScript scope, equality, object references, immutable updates, functions, closures, classes, callbacks, arrays, the event loop and Promises. It then develops TypeScript inference, null checks, interfaces, unions, runtime validation, generics, utility types, modules and Angular decorators. Six visual diagrams, prediction exercises, ten expandable interview answers and a runnable language lab connect these foundations to Angular.
+
+Use the shared visual cues: **SEE → PREDICT → RUN → EXPLAIN → VERIFY**. Every Angular chapter has example code, an image/diagram, interview questions, a senior workshop and a worked interview walkthrough that traces a concrete scenario. Diagrams use labels and arrows as well as color. Rehearse a 20-second mechanism, then a two-minute example with a trade-off and a way to verify it.
+
 ## Your adventure has two paths
 
-**Build path:** follow the original 12 calculator milestones in order. Type the examples, predict the result, then run the acceptance checks. Every chapter now has a colorful visual map, a senior workshop, a debugging mission, a delightful fact or observation, and expandable interview rehearsal.
+**Build path:** start with Chapter 00, then follow the original 12 calculator milestones in order. Type the examples, predict the result, then run the acceptance checks. Every chapter now has a colorful visual map, a senior workshop, a debugging mission, a delightful fact or observation, and expandable interview rehearsal.
 
 **Interview path:** after each build, close the code and explain the mechanism, a concrete example, a trade-off and a verification method. Use the companion field guide for routing, HTTP, RxJS, forms, SSR, security and system design. Broad preparation includes learning how to investigate a question you have not seen before.
 
 Allow the original chapter time plus 30–45 minutes for its senior workshop. Chapters 3 and 12 may take longer. Take breaks. A carefully understood experiment beats a page of memorized definitions.
 
-## The twelve chapters, preserved and deepened
+## The prerequisite chapter and twelve Angular milestones
 
 | Chapter | Core concept and milestone | Senior unlock |
 |---|---|---|
+| [00](chapters/00-javascript-typescript-prerequisites.md) | JavaScript and TypeScript for Angular | Runtime behavior, typed contracts, validation and interview lab |
 | [01](chapters/01-components.md) | Components, bootstrap, numeric display | AOT, template scope, runtime boundaries |
 | [02](chapters/02-templates-signals.md) | Templates, signals, keypad and theme | Conditional dependencies, equality, binding traps |
 | [03](chapters/03-state-and-engine.md) | Typed state and safe arithmetic | Invariants, exhaustiveness, grammar, precision |
@@ -45,7 +58,7 @@ Chapters 1–2 intentionally scaffold arithmetic; Chapter 3 supplies a restricte
 
 ## See it, then try it
 
-Visit the [screenshot gallery](visual-gallery.md) for actual light, dark, error and mobile captures, with explanations of what to inspect. There are 14 SVG visual maps across the chapters and field guide. Concept art and technical diagrams are labeled separately from real browser screenshots.
+Visit the [screenshot gallery](visual-gallery.md) for actual light, dark, error and mobile captures, with explanations of what to inspect. There are 21 SVG visual maps across the chapters and field guide. Concept art and technical diagrams are labeled separately from real browser screenshots.
 
 To run the teaching demo from this repository root:
 
@@ -59,6 +72,7 @@ Open the local URL printed by the CLI. To rebuild and verify the materials:
 ```bash
 npm run build:book
 npm run check:book
+npm run check:prerequisites
 npm run build:demo
 npm run test:demo
 npx playwright install chromium
@@ -74,8 +88,8 @@ Editing a chapter and running `npm run build:book` regenerates the offline reade
 - **A block needs no module:** built-in `@if` and `@for` need no `CommonModule` import. Pipes used inside them still need their own dependencies. [Control flow](https://angular.dev/guide/templates/control-flow).
 - **Quiet wrappers exist:** `ng-container` can host Angular behavior without adding a wrapper element to the DOM. Your CSS grid appreciates it. [Container guide](https://angular.dev/guide/templates/ng-container).
 
-## The wider journey
+## The wider journey: Books 2, 3 and 4
 
-The calculator remains Project 1. Future full projects are task management (routing/forms/HTTP), a financial dashboard (streams/cache/performance), and an identity portal (authorization/SSR/deployment). Those applications are not included. Their interview concepts are introduced now in the [field guide](interview-field-guide.md), so you do not need to wait to begin practicing them.
+The calculator is Book 1's Angular project. Future books develop full projects are task management (routing/forms/HTTP), a financial dashboard (streams/cache/performance), and an identity portal (authorization/SSR/deployment). Those three books and their applications are planned and are not included. See the [series roadmap](series-roadmap.md). Their interview concepts are introduced now in the [field guide](interview-field-guide.md), so you do not need to wait to begin practicing them.
 
-Read the [verification record](verification.md) for executed checks and exercise boundaries. [Visual credits and generation prompt](assets/README.md) document the artwork and screenshots. Technical references are linked beside the explanations; review date: **December 11, 2026**.
+Read the [verification record](verification.md) for executed checks and exercise boundaries. [Visual credits and generation prompt](assets/README.md) document the artwork and screenshots. Technical references are linked beside the explanations; review date: **December 12, 2026**.

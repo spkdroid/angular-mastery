@@ -124,3 +124,21 @@ Not for a bounded 256-character expression without evidence of a bottleneck. Wor
 **Victory checkpoint:** show one actual trace and explain what it proves and what it does not. The screenshot gallery contains real demo captures, not invented timing results.
 
 **Further reading:** [deferred loading](https://angular.dev/guide/templates/defer), [lazy route loading](https://angular.dev/guide/routing/define-routes), [Web Workers](https://angular.dev/ecosystem/web-workers).
+
+## Worked interview walkthrough
+
+**Interviewer:** Why can state change without an immediately visible frame?
+
+**20-second answer:** State mutation, framework notification, checking, DOM writes and browser painting are distinct stages.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Follow the rendering-pipeline image rather than treating a write as a paint. |
+| **TRACE** | `signal write -> notify consumer -> schedule work -> check bindings -> update DOM -> browser frame` |
+| **EXAMPLE** | Update a signal consumed by an OnPush template; contrast it with a plain field changed in a timer without a relevant framework notification. |
+| **TRAP** | A console log from a template method proves execution, not a DOM mutation or a measured performance gain. |
+| **VERIFY** | Check the visible outcome, then profile framework work and browser layout/paint separately against a baseline. |
+
+**Language bridge:** Use event-loop reasoning from Chapter 00, and distinguish scheduling from expensive synchronous computation. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

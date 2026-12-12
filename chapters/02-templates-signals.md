@@ -337,3 +337,21 @@ The index identifies a position. When rows move, a view's local state or focus m
 </details>
 
 **Boss challenge:** make two conditional computed branches, draw which dependencies are active in each, then prove your prediction with a temporary execution counter. Remove instrumentation when done.
+
+## Worked interview walkthrough
+
+**Interviewer:** Why did expression.set change nothing in a computed caption?
+
+**20-second answer:** A computed tracks the signals read in its current branch; a signal outside that branch is not currently a dependency.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Follow the reactive-graph image: a source reaches only its consumers. |
+| **TRACE** | `detailed=false -> caption reads detailed only -> expression changes -> cached caption remains` |
+| **EXAMPLE** | The workshop prints Calculator with runs=1, then still runs=1 after expression changes; enabling detailed produces the new expression with runs=2. |
+| **TRAP** | Adding an effect to copy expression into another writable caption duplicates state. |
+| **VERIFY** | Predict the counter values, run the supplied experiment, then remove instrumentation. |
+
+**Language bridge:** Explain closure reads and Object.is equality before explaining Angular dependency tracking. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

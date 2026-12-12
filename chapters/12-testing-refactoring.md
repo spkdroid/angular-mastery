@@ -318,3 +318,21 @@ Clarify product requirements and constraints first. Propose feature boundaries, 
 </details>
 
 **Final boss:** take the timed mock interview in the field guide. For every answer, give a mechanism, a calculator example, a trade-off and a way to verify it. Being able to investigate an unfamiliar question is part of readiness.
+
+## Worked interview walkthrough
+
+**Interviewer:** Which tests would catch a broken calculator without making every test a browser journey?
+
+**20-second answer:** Put detailed arithmetic and transition cases in pure tests, collaboration at component/service boundaries, and critical native interactions in browser checks.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the testing image: pure base, collaboration middle, selected browser flows. |
+| **TRACE** | `risk -> smallest real boundary -> action/input -> observable assertion -> intentional fault detected` |
+| **EXAMPLE** | A pure test checks 2+3*4=14; an integration test checks a valid calculation creates history; a browser check validates native Enter activates once. |
+| **TRAP** | Mocking the actual reducer can make a test pass while the real calculation is broken. |
+| **VERIFY** | Temporarily introduce a believable fault locally, confirm the relevant assertion fails, then restore it and run the suite. |
+
+**Language bridge:** Explain pure functions, typed boundary data and deterministic inputs before choosing a test tool. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

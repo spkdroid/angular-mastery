@@ -160,3 +160,21 @@ When cross-feature coordination, event traceability, effects orchestration or te
 </details>
 
 **Victory checkpoint:** pick five fields from your calculator, name their owner and lifetime, and explain what would happen if that owner were destroyed.
+
+## Worked interview walkthrough
+
+**Interviewer:** Where should character count and display font size live?
+
+**20-second answer:** Keep expression state with its authoritative owner and derive presentation values from the display input.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the ownership image: feature state, display presentation and key activation have separate owners. |
+| **TRACE** | `feature expression -> display input -> derived length/font size -> rendered output` |
+| **EXAMPLE** | Changing 0 to 123456789 changes the derived count from 1 to 9; it should not require updating a second writable count. |
+| **TRAP** | A child that echoes every input back as a state update can create a feedback loop. |
+| **VERIFY** | Change the input once and confirm output text, derived count and sizing agree without a second command. |
+
+**Language bridge:** Relate pure functions and derived values to a single authoritative state source. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

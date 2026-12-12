@@ -181,3 +181,21 @@ It breaks text editing, shortcuts, native control activation and assistive workf
 </details>
 
 **Victory checkpoint:** remove the calculator with `@if`, prove its temporary resource stops, recreate it, and verify exactly one intended event handler responds.
+
+## Worked interview walkthrough
+
+**Interviewer:** How do you prevent keyboard callbacks from outliving a calculator?
+
+**20-second answer:** Give every listener or subscription an owner and release it when that owner is destroyed.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Read the lifecycle image from construction through active work to destruction. |
+| **TRACE** | `create owner -> register handler -> process eligible key -> destroy owner -> release resource` |
+| **EXAMPLE** | Mount the calculator, type 7*8= for 56, unmount it, then trigger keyboard activity and confirm no feature callback remains active. |
+| **TRAP** | Passing a new arrow or a fresh bound function to removeEventListener does not remove the original handler. |
+| **VERIFY** | Repeat mount/unmount; assert one activation per native Enter or Space and no interception inside an editable field. |
+
+**Language bridge:** Explain lexical capture, callback identity and this before choosing a teardown API. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.

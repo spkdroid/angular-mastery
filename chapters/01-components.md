@@ -251,3 +251,21 @@ A TypeScript class may be valid while its template accesses a nonexistent proper
 **Victory checkpoint:** explain AOT versus SSR, recreate the missing-import failure, and point to the host and the component instance in your tools. You have moved from assembling tags to understanding a runtime boundary.
 
 **Further reading:** [AOT compilation](https://angular.dev/tools/cli/aot-compiler), [template checking](https://angular.dev/tools/cli/template-typecheck), [NgModules](https://angular.dev/guide/ngmodules/overview).
+
+## Worked interview walkthrough
+
+**Interviewer:** Why does a component class not appear just because it was imported?
+
+**20-second answer:** The parent must make the standalone child available to its template, and bootstrap must create the application root.
+
+| Visual cue | Worked example and workflow |
+|---|---|
+| **SEE** | Use the bootstrap image at the start of this chapter: document, main, root instance, view tree. |
+| **TRACE** | `main.ts -> bootstrapApplication -> App instance -> parent template -> child view` |
+| **EXAMPLE** | Import Calculator into app.ts, add it to the parent component imports, then render `<app-calculator />`. |
+| **TRAP** | A source import alone leaves the child outside Angular template scope. |
+| **VERIFY** | Build with strict templates; confirm the numeric display appears and a click updates it. |
+
+**Language bridge:** Connect JavaScript modules, classes and decorator metadata from Chapter 00 to the two distinct scopes: source symbols and template dependencies. Revisit [Chapter 00](00-javascript-typescript-prerequisites.md).
+
+**Rehearse:** give the mechanism, trace the example, explain one trade-off and state what observation would prove your answer.
